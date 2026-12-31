@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>Mạt Chược Cascade Demo</title>
+  <style>
+    :root { --bg:#0e1514; --panel:#172321; --gold:#f2c14e; --text:#f4f7f5; }
+    * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--text); display:flex; justify-content:center; min-height:100vh; }
+    .app { width:100%; max-width:430px; padding:14px; display:flex; flex-direction:column; gap:12px; }
+    .hud { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    .box { background:var(--panel); border:1px solid #2b3f3b; border-radius:10px; padding:8px 10px; text-align:center; }
+    .box small { display:block; opacity:.7; font-size:11px; }
+    .box strong { font-size:16px; color:var(--gold); }
+    .mult { display:flex; gap:6px; justify-content:center; }
+    .pill { padding:4px 10px; border-radius:999px; background:#21312e; font-size:12px; opacity:.6; }
+    .pill.active { background:var(--gold); color:#111; font-weight:700; opacity:1; }
+    .grid { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; background:#090e0d; padding:10px; border-radius:14px; border:1px solid #2a3d39; }
+    .tile {
+      aspect-ratio: 3/4; border-radius:8px; background:#f7f3e8; color:#18201e;
+      display:flex; align-items:center; justify-content:center; font-size:28px; font-weight:700;
+      border:2px solid #cfc6b0; transition:transform .18s ease, opacity .18s ease;
+    }
+    .tile.gold { border-color:var(--gold); box-shadow:0 0 0 2px rgba(242,193,78,.35) inset; background:#fff6d6; }
+    .tile.wild { background:#2b1e08; color:var(--gold); border-color:var(--gold); }
+    .tile.pop { transform:scale(.75); opacity:.15; }
+    .controls { display:flex; gap:8px; align-items:center; }
+    button { border:0; border-radius:12px; padding:12px 14px; font-weight:700; cursor:pointer; }
+    .spin { flex:1; background:var(--gold); color:#141414; font-size:16px; }
+    .sec { background:#233532; color:var(--text); }
+    .log { min-height:22px; text-align:center; font-size:13px; color:#9fe3c5; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="hud">
+    <div class="box"><small>SỐ DƯ</small><strong id="balance">10000</strong></div>
+    <div class="box"><small>CƯỢC</small><strong id="bet">100</strong></div>
+    <div class="box"><small>THẮNG LƯỢT</small><strong id="win">0</strong></div>
+  </div>
+  <div class="mult" id="mults">
+    <span class="pill active">x1</span><span class="pill">x2</span><span class="pill">x3</span><span class="pill">x5</span>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="log" id="log">Sẵn sàng quay</div>
+  <div class="controls">
+    <button class="sec" id="betBtn">Đổi cược</button>
+    <button class="spin" id="spinBtn">QUAY</button>
+    <button class="sec" id="refillBtn">+10k</button>
+  </div>
+</div>
+<script>
+const ROWS = 4, COLS = 5;
+const TILES = ['🀇','🀈','🀉','🀙','🀚','🀛','🀀','🀁'];
+const WILD = '🀄';
+const MULTS = [1, 2, 3, 5];
+const BETS = [50, 100, 200, 500];
+
+let balance = 10000, betIdx = 1, busy = false;
+let board = []; // { sym, gold, wild }
+
+const gridEl = document.getElementById('grid');
+const balanceEl = document.getElementById('balance');
+const betEl = document.getElementById('bet');
+const winEl = document.getElementById('win');
+const logEl = document.getElementById('log');
+const multEls = [...document.querySelectorAll('#mults .pill')];
+
+const randTile = () => ({
+  sym: TILES[Math.floor(Math.random() * TILES.length)],
+  gold: Math.random() < 0.18,
+  wild: false
+});
+
+function initBoard() {
+  board = Array.from({length: ROWS}, () => Array.from({length: COLS}, randTile));
+  render();
+}
+
+function render(popSet = new Set()) {
+  gridEl.innerHTML = '';
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const t = board[r][c];
+      const d = document.createElement('div');
+      d.className = 'tile' + (t.gold ? ' gold' : '') + (t.wild ? ' wild' : '') + (popSet.has(`${r},${c}`) ? ' pop' : '');
+      d.textContent = t.wild ? WILD : t.sym;
+      gridEl.appendChild(d);
+    }
+  }
+  balanceEl.textContent = balance;
+  betEl.textContent = BETS[betIdx];
+}
+
+function setMult(idx) {
+  multEls.forEach((el, i) => el.classList.toggle('active', i === idx));
+}
+
+function findMatches() {
+  // Demo đơn giản: đếm số lượng cùng ký hiệu (coi Wild khớp mọi thứ) nếu >= 8 ô
+  const counts = {};
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const t = board[r][c];
+    if (!t.wild) counts[t.sym] = (counts[t.sym] || 0) + 1;
+  }
+  const wildCount = board.flat().filter(t => t.wild).length;
+  const hit = new Set();
+  let totalPayout = 0;
+
+  for (const [sym, cnt] of Object.entries(counts)) {
+    if (cnt + wildCount >= 8) {
+      totalPayout += (cnt + wildCount - 7) * 25;
+      for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+        if (board[r][c].sym === sym || board[r][c].wild) hit.add(`${r},${c}`);
+      }
+    }
+  }
+  return { hit, totalPayout };
+}
+
+function cascade(hit) {
+  for (let c = 0; c < COLS; c++) {
+    const col = [];
+    for (let r = ROWS - 1; r >= 0; r--) {
+      const key = `${r},${c}`;
+      const t = board[r][c];
+      if (hit.has(key)) {
+        if (t.gold) col.push({ sym: WILD, gold: false, wild: true });
+      } else {
+        col.push(t);
+      }
+    }
+    while (col.length < ROWS) col.push(randTile());
+    for (let r = ROWS - 1, i = 0; r >= 0; r--, i++) board[r][c] = col[i];
+  }
+}
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+async function spin() {
+  const bet = BETS[betIdx];
+  if (busy || balance < bet) return;
+  busy = true;
+  balance -= bet;
+  let roundWin = 0, step = 0;
+  winEl.textContent = 0;
+  initBoard();
+
+  while (true) {
+    const mIdx = Math.min(step, MULTS.length - 1);
+    setMult(mIdx);
+    const { hit, totalPayout } = findMatches();
+    if (!hit.size) break;
+
+    const gain = Math.round((totalPayout * bet / 100) * MULTS[mIdx]);
+    roundWin += gain;
+    logEl.textContent = `Cascade x${MULTS[mIdx]}: +${gain}`;
+    render(hit);
+    await sleep(320);
+    cascade(hit);
+    render();
+    await sleep(220);
+    step++;
+  }
+
+  balance += roundWin;
+  winEl.textContent = roundWin;
+  logEl.textContent = roundWin ? `Tổng thắng: ${roundWin}` : 'Không trúng, thử lại!';
+  setMult(0);
+  render();
+  busy = false;
+}
+
+document.getElementById('spinBtn').onclick = spin;
+document.getElementById('betBtn').onclick = () => { if (!busy) { betIdx = (betIdx + 1) % BETS.length; render(); } };
+document.getElementById('refillBtn').onclick = () => { if (!busy) { balance = 10000; render(); logEl.textContent = 'Đã nạp lại 10,000 xu ảo'; } };
+initBoard();
+</script>
+</body>
+</html>
