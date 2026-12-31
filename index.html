@@ -3,93 +3,195 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
-  <title>Mạt Chược Cascade Demo</title>
+  <title>Mạt Chược Cascade — Khảm & Rơi Cột</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    :root { --bg:#0e1514; --panel:#172321; --gold:#f2c14e; --text:#f4f7f5; }
-    * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
-    body { margin:0; background:var(--bg); color:var(--text); display:flex; justify-content:center; min-height:100vh; }
-    .app { width:100%; max-width:430px; padding:14px; display:flex; flex-direction:column; gap:12px; }
-    .hud { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
-    .box { background:var(--panel); border:1px solid #2b3f3b; border-radius:10px; padding:8px 10px; text-align:center; }
-    .box small { display:block; opacity:.7; font-size:11px; }
-    .box strong { font-size:16px; color:var(--gold); }
-    .mult { display:flex; gap:6px; justify-content:center; }
-    .pill { padding:4px 10px; border-radius:999px; background:#21312e; font-size:12px; opacity:.6; }
-    .pill.active { background:var(--gold); color:#111; font-weight:700; opacity:1; }
-    .grid { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; background:#090e0d; padding:10px; border-radius:14px; border:1px solid #2a3d39; }
-    .tile {
-      aspect-ratio: 3/4; border-radius:8px; background:#f7f3e8; color:#18201e;
-      display:flex; align-items:center; justify-content:center; font-size:28px; font-weight:700;
-      border:2px solid #cfc6b0; transition:transform .18s ease, opacity .18s ease;
+    :root {
+      --bg1:#081613; --bg2:#13322c; --gold:#f5c85c; --gold2:#b87d1e;
+      --jade:#1b4d43; --text:#f7f4ea;
     }
-    .tile.gold { border-color:var(--gold); box-shadow:0 0 0 2px rgba(242,193,78,.35) inset; background:#fff6d6; }
-    .tile.wild { background:#2b1e08; color:var(--gold); border-color:var(--gold); }
-    .tile.pop { transform:scale(.75); opacity:.15; }
-    .controls { display:flex; gap:8px; align-items:center; }
-    button { border:0; border-radius:12px; padding:12px 14px; font-weight:700; cursor:pointer; }
-    .spin { flex:1; background:var(--gold); color:#141414; font-size:16px; }
-    .sec { background:#233532; color:var(--text); }
-    .log { min-height:22px; text-align:center; font-size:13px; color:#9fe3c5; }
+    * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; user-select:none; }
+    body {
+      margin:0; min-height:100vh; color:var(--text);
+      background: radial-gradient(circle at 50% 0%, #1e5246 0%, var(--bg1) 70%);
+      display:flex; justify-content:center; align-items:center; padding:10px;
+    }
+    .app {
+      width:100%; max-width:440px;
+      background:linear-gradient(180deg, rgba(16,38,33,.96), rgba(8,18,16,.98));
+      border:1.5px solid rgba(245,200,92,.45); border-radius:20px;
+      padding:12px; box-shadow:0 20px 50px rgba(0,0,0,.65);
+      display:flex; flex-direction:column; gap:10px;
+    }
+    .top { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    .hud {
+      background:rgba(0,0,0,.35); border:1px solid rgba(245,200,92,.25);
+      border-radius:12px; padding:7px 8px; text-align:center;
+    }
+    .hud small { display:block; font-size:10px; letter-spacing:.06em; opacity:.75; }
+    .hud strong { font-size:15px; color:var(--gold); }
+    .mults { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+    .mult {
+      padding:6px 0; text-align:center; border-radius:9px; font-weight:800; font-size:13px;
+      background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); opacity:.55;
+    }
+    .mult.active {
+      opacity:1; color:#1b1202; border-color:#fff0b3;
+      background:linear-gradient(180deg,#ffe08a,#d89b28);
+      box-shadow:0 0 14px rgba(245,200,92,.55);
+    }
+    .board-wrap {
+      position:relative; overflow:hidden; border-radius:16px; padding:8px;
+      background:linear-gradient(180deg,#091714,#0d241f);
+      border:2px solid var(--gold2); box-shadow:inset 0 0 24px rgba(0,0,0,.8);
+    }
+    .cols { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; }
+    .col { display:flex; flex-direction:column; gap:6px; }
+    .cell {
+      position:relative; aspect-ratio: 3/3.8; border-radius:9px;
+      transform:translateY(0); opacity:1;
+    }
+    .cell.drop {
+      animation: dropIn var(--dur,.42s) cubic-bezier(.22,1.18,.36,1) var(--delay,0s) both;
+    }
+    @keyframes dropIn {
+      0%   { transform:translateY(-360%); opacity:.2; }
+      75%  { transform:translateY(6%); opacity:1; }
+      100% { transform:translateY(0); opacity:1; }
+    }
+    .cell.hit svg {
+      filter:drop-shadow(0 0 10px rgba(255,224,115,.95));
+      transform:scale(1.06); transition:transform .16s ease;
+    }
+    .cell.pop { animation: popOut .26s ease forwards; }
+    @keyframes popOut {
+      to { transform:scale(.4) rotate(8deg); opacity:0; }
+    }
+    svg.tile-svg { width:100%; height:100%; display:block; }
+    .status {
+      min-height:24px; text-align:center; font-size:13px; font-weight:600;
+      color:#ffe69c; background:rgba(0,0,0,.28); border-radius:10px; padding:5px 8px;
+    }
+    .bar { display:grid; grid-template-columns:1fr 1.6fr 1fr; gap:8px; }
+    button {
+      border:0; border-radius:13px; padding:12px 10px; font-weight:800; cursor:pointer;
+      transition:transform .08s ease, filter .15s ease;
+    }
+    button:active { transform:scale(.97); }
+    .btn-sec { background:#1d3832; color:#eef6f3; border:1px solid rgba(245,200,92,.3); }
+    .btn-spin {
+      font-size:17px; color:#1b1202; letter-spacing:.04em;
+      background:linear-gradient(180deg,#ffe599,#e0a32e 65%,#b47614);
+      box-shadow:0 6px 18px rgba(224,163,46,.35);
+    }
   </style>
 </head>
 <body>
 <div class="app">
-  <div class="hud">
-    <div class="box"><small>SỐ DƯ</small><strong id="balance">10000</strong></div>
-    <div class="box"><small>CƯỢC</small><strong id="bet">100</strong></div>
-    <div class="box"><small>THẮNG LƯỢT</small><strong id="win">0</strong></div>
+  <div class="top">
+    <div class="hud"><small>SỐ DƯ</small><strong id="bal">10000</strong></div>
+    <div class="hud"><small>CƯỢC</small><strong id="bet">100</strong></div>
+    <div class="hud"><small>THẮNG</small><strong id="win">0</strong></div>
   </div>
-  <div class="mult" id="mults">
-    <span class="pill active">x1</span><span class="pill">x2</span><span class="pill">x3</span><span class="pill">x5</span>
+  <div class="mults" id="mults">
+    <div class="mult active">x1</div><div class="mult">x2</div><div class="mult">x3</div><div class="mult">x5</div>
   </div>
-  <div class="grid" id="grid"></div>
-  <div class="log" id="log">Sẵn sàng quay</div>
-  <div class="controls">
-    <button class="sec" id="betBtn">Đổi cược</button>
-    <button class="spin" id="spinBtn">QUAY</button>
-    <button class="sec" id="refillBtn">+10k</button>
+  <div class="board-wrap">
+    <div class="cols" id="cols"></div>
+  </div>
+  <div class="status" id="status">Sẵn sàng — nhấn QUAY để thả quân theo cột</div>
+  <div class="bar">
+    <button class="btn-sec" id="betBtn">CƯỢC</button>
+    <button class="btn-spin" id="spinBtn">QUAY</button>
+    <button class="btn-sec" id="refillBtn">+10K</button>
   </div>
 </div>
+
 <script>
 const ROWS = 4, COLS = 5;
-const TILES = ['🀇','🀈','🀉','🀙','🀚','🀛','🀀','🀁'];
-const WILD = '🀄';
-const MULTS = [1, 2, 3, 5];
 const BETS = [50, 100, 200, 500];
+const MULTS = [1, 2, 3, 5];
+const TYPES = [
+  { id:'wan1', label:'一萬', sub:'1 Vạn', color:'#c92a2a' },
+  { id:'wan5', label:'五萬', sub:'5 Vạn', color:'#c92a2a' },
+  { id:'wan9', label:'九萬', sub:'9 Vạn', color:'#b87d1e' },
+  { id:'tong', label:'筒子', sub:'Đồng',  color:'#1971c2' },
+  { id:'tiao', label:'條子', sub:'Sách',  color:'#2b8a3e' },
+  { id:'zhong',label:'中',   sub:'Hồng',  color:'#d9480f' },
+  { id:'fa',   label:'發',   sub:'Phát',  color:'#2f9e44' }
+];
+const WILD_TYPE = { id:'wild', label:'財神', sub:'WILD', color:'#fff3bf' };
 
 let balance = 10000, betIdx = 1, busy = false;
-let board = []; // { sym, gold, wild }
+let board = []; // [col][row]
 
-const gridEl = document.getElementById('grid');
-const balanceEl = document.getElementById('balance');
+const colsEl = document.getElementById('cols');
+const balEl = document.getElementById('bal');
 const betEl = document.getElementById('bet');
 const winEl = document.getElementById('win');
-const logEl = document.getElementById('log');
-const multEls = [...document.querySelectorAll('#mults .pill')];
+const statusEl = document.getElementById('status');
+const multEls = [...document.querySelectorAll('.mult')];
 
-const randTile = () => ({
-  sym: TILES[Math.floor(Math.random() * TILES.length)],
-  gold: Math.random() < 0.18,
-  wild: false
-});
-
-function initBoard() {
-  board = Array.from({length: ROWS}, () => Array.from({length: COLS}, randTile));
-  render();
+function randTile() {
+  const t = TYPES[Math.floor(Math.random() * TYPES.length)];
+  return { id: t.id, gold: Math.random() < 0.2, wild: false };
 }
 
-function render(popSet = new Set()) {
-  gridEl.innerHTML = '';
-  for (let r = 0; r < ROWS; r++) {
-    for (let c = 0; c < COLS; c++) {
-      const t = board[r][c];
-      const d = document.createElement('div');
-      d.className = 'tile' + (t.gold ? ' gold' : '') + (t.wild ? ' wild' : '') + (popSet.has(`${r},${c}`) ? ' pop' : '');
-      d.textContent = t.wild ? WILD : t.sym;
-      gridEl.appendChild(d);
+function tileSVG(tile) {
+  const meta = tile.wild ? WILD_TYPE : (TYPES.find(x => x.id === tile.id) || TYPES[0]);
+  const faceGrad = tile.wild
+    ? ['#3d2606', '#1b1103']
+    : tile.gold
+      ? ['#fff4c2', '#e7b84b']
+      : ['#fbf8f0', '#e6DEC8'];
+  const border = tile.wild ? '#ffd43b' : tile.gold ? '#f59f00' : '#b8ad94';
+  const stroke = tile.wild ? '#ffe066' : meta.color;
+
+  return `
+  <svg class="tile-svg" viewBox="0 0 100 128" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="g_${meta.id}_${tile.gold?1:0}_${tile.wild?1:0}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${faceGrad[0]}"/>
+        <stop offset="100%" stop-color="${faceGrad[1]}"/>
+      </linearGradient>
+    </defs>
+    <rect x="4" y="10" width="92" height="114" rx="14" fill="rgba(0,0,0,.45)"/>
+    <rect x="4" y="4" width="92" height="114" rx="14" fill="url(#g_${meta.id}_${tile.gold?1:0}_${tile.wild?1:0})" stroke="${border}" stroke-width="4"/>
+    <rect x="12" y="12" width="76" height="98" rx="9" fill="none" stroke="${stroke}" stroke-opacity=".35" stroke-width="1.8" stroke-dasharray="4 3"/>
+    <text x="50" y="67" text-anchor="middle" font-size="${meta.label.length===1?46:30}" font-weight="900" fill="${stroke}" font-family="serif, 'Noto Serif CJK SC', 'PingFang SC'">${meta.label}</text>
+    <line x1="22" y1="82" x2="78" y2="82" stroke="${stroke}" stroke-opacity=".35" stroke-width="1.5"/>
+    <text x="50" y="101" text-anchor="middle" font-size="14" font-weight="800" letter-spacing="2" fill="${stroke}">${meta.sub}</text>
+  </svg>`;
+}
+
+function initBoard() {
+  board = Array.from({length: COLS}, () => Array.from({length: ROWS}, randTile));
+}
+
+function render(opts = {}) {
+  const { animateDrop = false, hitSet = new Set(), popSet = new Set() } = opts;
+  colsEl.innerHTML = '';
+  for (let c = 0; c < COLS; c++) {
+    const colDiv = document.createElement('div');
+    colDiv.className = 'col';
+    for (let r = 0; r < ROWS; r++) {
+      const t = board[c][r];
+      const key = `${c},${r}`;
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      if (animateDrop) {
+        cell.classList.add('drop');
+        cell.style.setProperty('--delay', `${(c * 0.07 + r * 0.025).toFixed(3)}s`);
+        cell.style.setProperty('--dur', `${(0.38 + c * 0.04).toFixed(2)}s`);
+      }
+      if (hitSet.has(key)) cell.classList.add('hit');
+      if (popSet.has(key)) cell.classList.add('pop');
+      cell.innerHTML = tileSVG(t);
+      colDiv.appendChild(cell);
     }
+    colsEl.appendChild(colDiv);
   }
-  balanceEl.textContent = balance;
+  balEl.textContent = balance;
   betEl.textContent = BETS[betIdx];
 }
 
@@ -98,41 +200,40 @@ function setMult(idx) {
 }
 
 function findMatches() {
-  // Demo đơn giản: đếm số lượng cùng ký hiệu (coi Wild khớp mọi thứ) nếu >= 8 ô
-  const counts = {};
-  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
-    const t = board[r][c];
-    if (!t.wild) counts[t.sym] = (counts[t.sym] || 0) + 1;
-  }
   const wildCount = board.flat().filter(t => t.wild).length;
   const hit = new Set();
-  let totalPayout = 0;
+  let payout = 0;
 
-  for (const [sym, cnt] of Object.entries(counts)) {
-    if (cnt + wildCount >= 8) {
-      totalPayout += (cnt + wildCount - 7) * 25;
-      for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
-        if (board[r][c].sym === sym || board[r][c].wild) hit.add(`${r},${c}`);
+  for (const tp of TYPES) {
+    const coords = [];
+    for (let c = 0; c < COLS; c++) {
+      for (let r = 0; r < ROWS; r++) {
+        if (board[c][r].id === tp.id || board[c][r].wild) coords.push([c, r]);
       }
     }
+    const baseCount = coords.filter(([c, r]) => !board[c][r].wild).length;
+    if (baseCount >= 2 && coords.length >= 6) {
+      payout += (coords.length - 5) * 30;
+      for (const [c, r] of coords) hit.add(`${c},${r}`);
+    }
   }
-  return { hit, totalPayout };
+  return { hit, payout };
 }
 
 function cascade(hit) {
   for (let c = 0; c < COLS; c++) {
-    const col = [];
+    const kept = [];
     for (let r = ROWS - 1; r >= 0; r--) {
-      const key = `${r},${c}`;
-      const t = board[r][c];
+      const key = `${c},${r}`;
+      const t = board[c][r];
       if (hit.has(key)) {
-        if (t.gold) col.push({ sym: WILD, gold: false, wild: true });
+        if (t.gold) kept.push({ id:'wild', gold:false, wild:true });
       } else {
-        col.push(t);
+        kept.push(t);
       }
     }
-    while (col.length < ROWS) col.push(randTile());
-    for (let r = ROWS - 1, i = 0; r >= 0; r--, i++) board[r][c] = col[i];
+    while (kept.length < ROWS) kept.push(randTile());
+    board[c] = kept.reverse();
   }
 }
 
@@ -143,39 +244,50 @@ async function spin() {
   if (busy || balance < bet) return;
   busy = true;
   balance -= bet;
-  let roundWin = 0, step = 0;
   winEl.textContent = 0;
+  setMult(0);
   initBoard();
+  render({ animateDrop: true });
+  statusEl.textContent = 'Đang thả quân theo cột...';
+  await sleep(720);
 
+  let roundWin = 0, step = 0;
   while (true) {
     const mIdx = Math.min(step, MULTS.length - 1);
     setMult(mIdx);
-    const { hit, totalPayout } = findMatches();
+    const { hit, payout } = findMatches();
     if (!hit.size) break;
 
-    const gain = Math.round((totalPayout * bet / 100) * MULTS[mIdx]);
+    const gain = Math.round((payout * bet / 100) * MULTS[mIdx]);
     roundWin += gain;
-    logEl.textContent = `Cascade x${MULTS[mIdx]}: +${gain}`;
-    render(hit);
-    await sleep(320);
+    statusEl.textContent = `Nổ liên hoàn x${MULTS[mIdx]} — +${gain} xu`;
+    render({ hitSet: hit });
+    await sleep(340);
+    render({ hitSet: hit, popSet: hit });
+    await sleep(240);
     cascade(hit);
-    render();
-    await sleep(220);
+    render({ animateDrop: true });
+    await sleep(580);
     step++;
   }
 
   balance += roundWin;
   winEl.textContent = roundWin;
-  logEl.textContent = roundWin ? `Tổng thắng: ${roundWin}` : 'Không trúng, thử lại!';
-  setMult(0);
+  statusEl.textContent = roundWin ? `Tổng thắng lượt này: ${roundWin} xu!` : 'Chưa nổ, thử lại nhé!';
   render();
   busy = false;
 }
 
 document.getElementById('spinBtn').onclick = spin;
 document.getElementById('betBtn').onclick = () => { if (!busy) { betIdx = (betIdx + 1) % BETS.length; render(); } };
-document.getElementById('refillBtn').onclick = () => { if (!busy) { balance = 10000; render(); logEl.textContent = 'Đã nạp lại 10,000 xu ảo'; } };
+document.getElementById('refillBtn').onclick = () => { if (!busy) { balance = 10000; statusEl.textContent = 'Đã nạp lại 10,000 xu ảo'; render(); } };
+
+if (window.Telegram?.WebApp) {
+  window.Telegram.WebApp.ready();
+  window.Telegram.WebApp.expand();
+}
 initBoard();
+render({ animateDrop: true });
 </script>
 </body>
 </html>
