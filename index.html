@@ -49,12 +49,12 @@
     }
 
     .board-stage {
-      position:relative; margin:3px 6px 0; padding:3px 2px; border-radius:10px;
+      position:relative; margin:3px 6px 0; padding:2px 1px; border-radius:10px;
       background:linear-gradient(180deg,#e06853,#b83d2d);
       border:2px solid var(--gold); overflow:hidden;
     }
     .dragon-corner {
-      position:absolute; width:52px; height:52px; pointer-events:none; z-index:8; opacity:.88;
+      position:absolute; width:50px; height:50px; pointer-events:none; z-index:8; opacity:.86;
       filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));
     }
     .dc-tl { top:-5px; left:-5px; }
@@ -63,7 +63,7 @@
     .dc-br { bottom:-5px; right:-5px; transform:scale(-1,-1); }
 
     .cols {
-      display:grid; grid-template-columns:repeat(5,1fr); gap:1px; align-items:center;
+      display:grid; grid-template-columns:repeat(5,1fr); gap:0; align-items:center;
       position:relative; z-index:2;
     }
     .col { display:flex; flex-direction:column; gap:1px; align-items:center; }
@@ -71,7 +71,7 @@
     .col.inner { padding:0; }
 
     .peek {
-      width:100%; height:9px; border-radius:4px; overflow:hidden;
+      width:100%; height:9px; border-radius:3px; overflow:hidden;
       opacity:.85; pointer-events:none;
     }
     .peek svg, .tile svg.tile-art { width:100%; height:100%; display:block; }
@@ -81,12 +81,15 @@
       overflow:visible; transform:scale(1); opacity:1;
     }
     .tile svg.tile-art { border-radius:6px; box-shadow:0 1.5px 0 rgba(0,0,0,.35); }
-    .tile.hu-tile svg.tile-art { box-shadow:none; }
+    .tile.hu-tile svg.tile-art,
+    .tile.wild-tile svg.tile-art { box-shadow:none; border-radius:0; }
     .tile.hit { z-index:4; animation:winPulse .24s ease-in-out infinite alternate; }
     .tile.hit::after {
       content:""; position:absolute; inset:-2px; border-radius:7px; pointer-events:none;
       border:2px solid #fff3a1; box-shadow:0 0 11px rgba(255,220,70,1);
     }
+    .tile.wild-tile.hit::after,
+    .tile.hu-tile.hit::after { border:none; box-shadow:none; }
     @keyframes winPulse {
       0%   { transform:scale(1); filter:brightness(1.06); }
       100% { transform:scale(1.06); filter:brightness(1.38); }
@@ -269,7 +272,6 @@ function dot(cx, cy, r, fill) {
 }
 
 function tileArtSVG(t) {
-  // Quân 胡: chữ đỏ in đậm, không khung nền, không viền
   if (t.id === 'hu') {
     return `<svg class="tile-art" viewBox="0 0 100 100">
       <text x="50" y="72" text-anchor="middle" font-size="70" font-weight="900" fill="#d91c1c" stroke="#fff3b0" stroke-width="1.2" font-family="'Noto Serif SC',serif">胡</text>
@@ -278,18 +280,21 @@ function tileArtSVG(t) {
 
   const uid = `${t.id}_${t.gold?1:0}_${t.wild?1:0}_${Math.random().toString(36).slice(2,6)}`;
 
-  // Thỏi vàng lớn 百搭 (sau khi ô vàng nổ)
+  // 百搭: không khung thẻ, chỉ chữ 百搭 vàng nổi + thỏi vàng (nguyên bảo)
   if (t.wild) {
     return `<svg class="tile-art" viewBox="0 0 100 100">
       <defs>
+        <linearGradient id="txt_${uid}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#fff8b0"/><stop offset="50%" stop-color="#ffd43b"/><stop offset="100%" stop-color="#d97706"/>
+        </linearGradient>
         <linearGradient id="ing_${uid}" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#fff8bf"/><stop offset="55%" stop-color="#f5bd27"/><stop offset="100%" stop-color="#a86404"/>
+          <stop offset="0%" stop-color="#fff6a8"/><stop offset="45%" stop-color="#f5b828"/><stop offset="100%" stop-color="#9e5403"/>
         </linearGradient>
       </defs>
-      <rect x="2" y="2" width="96" height="96" rx="12" fill="url(#ing_${uid})" stroke="#fff3a1" stroke-width="3.5"/>
-      <text x="50" y="38" text-anchor="middle" font-size="28" font-weight="900" fill="#fff9d2" stroke="#8f4b00" stroke-width="2.2" font-family="'Noto Serif SC',serif">百搭</text>
-      <path d="M18 68 C26 52, 74 52, 82 68 C74 84, 26 84, 18 68 Z" fill="#ffe680" stroke="#9e5a04" stroke-width="2.5"/>
-      <ellipse cx="50" cy="60" rx="16" ry="5" fill="#fffbe0"/>
+      <text x="50" y="39" text-anchor="middle" font-size="33" font-weight="900" fill="url(#txt_${uid})" stroke="#6b3400" stroke-width="2.4" paint-order="stroke" font-family="'Noto Serif SC',serif">百搭</text>
+      <path d="M12 72 C14 55, 28 53, 35 61 C42 54, 58 54, 65 61 C72 53, 86 55, 88 72 C85 88, 66 93, 50 93 C34 93, 15 88, 12 72 Z" fill="url(#ing_${uid})" stroke="#fff099" stroke-width="2.2"/>
+      <path d="M31 61 C38 51, 62 51, 69 61 C59 66, 41 66, 31 61 Z" fill="#ffe875" stroke="#8f4a00" stroke-width="1.6"/>
+      <circle cx="72" cy="54" r="3.2" fill="#fffbe0"/>
     </svg>`;
   }
 
@@ -355,7 +360,13 @@ function render() {
     for (let r = 0; r < rows; r++) {
       const t = board[c][r];
       const cell = document.createElement('div');
-      cell.className = `tile ${t.id==='hu'?'hu-tile':''} ${t.hit?'hit':''} ${t.pop?'pop':''} ${t.drop?'drop':''}`;
+      const cls = ['tile'];
+      if (t.id === 'hu') cls.push('hu-tile');
+      if (t.wild) cls.push('wild-tile');
+      if (t.hit) cls.push('hit');
+      if (t.pop) cls.push('pop');
+      if (t.drop) cls.push('drop');
+      cell.className = cls.join(' ');
       cell.style.setProperty('--d', `${c*(fast?0.02:0.04)}s`);
       cell.style.setProperty('--dist', t.dist || 1);
       cell.style.setProperty('--dur', fast ? '.20s' : '.42s');
@@ -406,7 +417,7 @@ function findHits() {
   for (let c = 0; c < 5; c++) {
     for (let r = 0; r < COL_ROWS[c]; r++) {
       const x = board[c][r];
-      if (x.id === 'hu') continue; // 胡 không bị ăn
+      if (x.id === 'hu') continue;
       if (hitIds.has(x.id) || (hitIds.size && x.wild)) {
         x.hit = true; count++; basePay += x.pay || 0.25;
       }
@@ -443,7 +454,7 @@ function cascadeCol(c) {
   for (let i = 0; i < removed; i++) kept.unshift(randTile(c, 0, removed, false));
   if (fsActive) {
     for (let r = 0; r < rows; r++) {
-      if (isMiddleRow(c, r) && board[c][r].id !== 'hu' && !kept[r]?.wild) {
+      if (isMiddleRow(c, r) && kept[r] && kept[r].id !== 'hu' && !kept[r].wild) {
         kept[r].gold = true;
       }
     }
@@ -465,7 +476,7 @@ async function spinOnce() {
 
   let totalWin = 0, step = 0;
   document.getElementById('win').textContent = fmtCNY(0);
-  document.getElementById('ribbon').textContent = `赢得 ${fmtCNY(0)}`;
+  document.getElementById('ribbon').textContent = `赢得 ￥0.00`;
   initBoard();
   render();
   await sleep(460);
@@ -498,7 +509,6 @@ async function spinOnce() {
     step++;
   }
 
-  // Kiểm tra 胡 (Scatter) -> 3: 10, 4: 12, 5+: 15 lượt Free Spin
   const huCount = countHu();
   if (huCount >= 3) {
     const addFs = huCount >= 5 ? 15 : (huCount === 4 ? 12 : 10);
@@ -512,7 +522,7 @@ async function spinOnce() {
   document.querySelectorAll('.mult').forEach((el, i) => el.classList.toggle('active', i === 0));
   document.getElementById('ribbon').textContent = freeSpins > 0
     ? `共赢得 ${fmtCNY(fsTotalWin)} (剩 ${freeSpins} FS)`
-    : (totalWin > 0 ? `共赢得 ${fmtCNY(totalWin)}` : `赢得 ${fmtCNY(0)}`);
+    : (totalWin > 0 ? `共赢得 ${fmtCNY(totalWin)}` : `赢得 ￥0.00`);
   render();
 }
 
