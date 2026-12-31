@@ -1,97 +1,121 @@
 <!doctype html>
-<html lang="vi">
+<html lang="zh">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
-  <title>Mahjong Ways — Exact Tiles</title>
+  <title>Mahjong 5x5 Cascade</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg:#152320; --gold:#f6c85f; --bar:#19181d; --text:#fff7e0;
+      --bg:#152320; --gold:#f6c85f; --bar:#2a1b12; --text:#fff7e0;
     }
     * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; user-select:none; -webkit-tap-highlight-color:transparent; }
     body {
       margin:0; min-height:100vh; display:flex; justify-content:center; align-items:center;
-      background:radial-gradient(circle at 50% 25%, #2b5a4e 0%, var(--bg) 75%); padding:8px;
+      background:radial-gradient(circle at 50% 25%, #2b5a4e 0%, var(--bg) 75%); padding:6px;
     }
     .phone {
-      width:100%; max-width:410px; border-radius:18px; overflow:hidden;
-      background:linear-gradient(180deg,#d85a44 0%, #9d2f24 68%, #5b2614 100%);
-      border:3px solid var(--gold); box-shadow:0 22px 55px rgba(0,0,0,.65);
+      width:100%; max-width:400px; border-radius:16px; overflow:hidden;
+      background:linear-gradient(180deg,#d85a44 0%, #c84a3c 55%, #8f3a1e 100%);
+      border:2.5px solid var(--gold); box-shadow:0 22px 55px rgba(0,0,0,.65);
       display:flex; flex-direction:column;
     }
     .top-banner {
-      text-align:center; padding:6px 10px 2px; font-size:12px; font-weight:800;
-      color:#ffe699; letter-spacing:.06em; text-shadow:0 2px 4px rgba(0,0,0,.5);
+      text-align:center; padding:5px 8px 1px; font-size:11px; font-weight:800;
+      color:#ffe699; letter-spacing:.05em; text-shadow:0 1px 3px rgba(0,0,0,.6);
     }
     .mult-strip {
       display:grid; grid-template-columns:repeat(4,1fr); align-items:center;
-      padding:4px 14px 8px; gap:4px;
+      padding:2px 18px 6px; gap:4px;
     }
     .mult {
-      text-align:center; font-size:22px; font-weight:900; font-style:italic;
-      color:rgba(255,232,175,.38); transition:all .2s ease;
+      text-align:center; font-size:21px; font-weight:900; font-style:italic;
+      color:rgba(255,232,175,.42); transition:all .18s ease;
     }
     .mult.active {
-      color:#ffe66d; transform:scale(1.14);
-      text-shadow:0 0 14px rgba(255,190,40,.95), 0 2px 0 #8a3b08;
+      color:#ffe866; transform:scale(1.16);
+      text-shadow:0 0 14px rgba(255,190,40,.98), 0 2px 0 #8a3b08;
     }
     .board {
-      margin:0 10px; padding:6px; border-radius:12px;
-      background:linear-gradient(180deg,#f7efe0,#e5dccb); border:2px solid var(--gold);
+      margin:0 8px; padding:5px; border-radius:10px;
+      background:linear-gradient(180deg,#e06753,#b53b2c);
+      border:2px solid var(--gold);
       display:grid; grid-template-columns:repeat(5,1fr); gap:4px;
-      position:relative; overflow:hidden; min-height:336px;
+      position:relative; overflow:hidden;
     }
     .col { display:flex; flex-direction:column; gap:4px; }
     .tile {
-      position:relative; border-radius:8px; height:76px; overflow:hidden;
-      box-shadow:0 3px 0 rgba(0,0,0,.35);
+      position:relative; border-radius:7px; height:64px; overflow:hidden;
+      box-shadow:0 2px 0 rgba(0,0,0,.35);
+      transition:transform .2s ease, opacity .2s ease;
     }
-    .tile.tall { height:156px; }
     .tile svg { width:100%; height:100%; display:block; }
     .tile.hit {
-      animation:pulseHit .26s ease infinite alternate;
-      box-shadow:0 0 14px rgba(255,224,102,.95); z-index:2;
+      z-index:3;
+      animation:winFlash .35s ease infinite alternate;
+      box-shadow:0 0 16px rgba(255,224,90,.98);
     }
-    .tile.drop { animation:dropIn .38s cubic-bezier(.2,1.2,.35,1) var(--d,0s) both; }
-    @keyframes pulseHit { from{transform:scale(1)} to{transform:scale(1.06)} }
-    @keyframes dropIn { from{transform:translateY(-150%);opacity:.35} to{transform:translateY(0);opacity:1} }
+    @keyframes winFlash {
+      0% { transform:scale(1); filter:brightness(1.05); }
+      100% { transform:scale(1.06); filter:brightness(1.3); }
+    }
+    .tile.pop {
+      opacity:0;
+      transform:scale(.35);
+      transition:all .26s ease;
+    }
+    .tile.drop {
+      animation:dropIn .34s cubic-bezier(.22,1.16,.36,1) var(--d,0s) both;
+    }
+    @keyframes dropIn {
+      from { transform:translateY(calc(-115% * var(--dist, 1))); opacity:.3; }
+      to   { transform:translateY(0); opacity:1; }
+    }
 
     .win-ribbon {
-      margin:8px 14px 6px; padding:5px 10px; border-radius:999px; text-align:center;
+      margin:7px 10px 5px; padding:5px 10px; border-radius:999px; text-align:center;
       background:linear-gradient(90deg,#6e1d16,#b83322,#6e1d16);
-      border:1.5px solid var(--gold); color:#ffe999; font-weight:800; font-size:13px;
+      border:1.5px solid var(--gold); color:#ffe999; font-weight:800; font-size:14px;
+      min-height:28px;
+    }
+    .hud-bar {
+      margin:0 10px 6px;
+      background:rgba(28,16,12,.72); border:1px solid rgba(246,200,95,.35);
+      border-radius:10px;
+      display:grid; grid-template-columns:1fr 1fr 1fr 28px; align-items:center;
+      padding:5px 6px; gap:4px; font-size:12px; color:var(--text);
+    }
+    .hud-cell {
+      display:flex; align-items:center; justify-content:center; gap:4px; font-weight:800;
+    }
+    .hud-cell .ico { color:#f6c85f; font-size:11px; }
+    .info-btn {
+      background:transparent; border:1px solid rgba(246,200,95,.55); color:var(--gold);
+      border-radius:50%; width:22px; height:22px; font-weight:800; font-size:11px; cursor:pointer;
     }
     .spin-row {
-      display:grid; grid-template-columns:1fr 84px 1fr; align-items:center;
-      padding:4px 22px 10px; gap:10px;
+      display:grid; grid-template-columns:1fr 44px 80px 44px 1fr; align-items:center;
+      padding:2px 12px 10px; gap:6px;
+    }
+    .sub-btn {
+      background:rgba(24,18,16,.55); border:1px solid rgba(246,200,95,.3);
+      color:#f6e2b3; border-radius:50%; width:34px; height:34px; font-size:14px;
+      cursor:pointer; justify-self:center;
     }
     .adj {
-      width:44px; height:44px; border-radius:50%; border:2px solid var(--gold);
-      background:rgba(24,18,16,.72); color:var(--gold); font-size:24px; font-weight:900;
+      width:40px; height:40px; border-radius:50%; border:2px solid var(--gold);
+      background:rgba(24,18,16,.72); color:var(--gold); font-size:22px; font-weight:900;
       cursor:pointer; justify-self:center;
     }
     .spin-btn {
-      width:76px; height:76px; border-radius:50%; border:3px solid #fff0a8; cursor:pointer;
+      width:72px; height:72px; border-radius:50%; border:3px solid #fff0a8; cursor:pointer;
       background:radial-gradient(circle at 35% 30%,#7ef9c5,#18b878 65%,#0c6e49);
-      color:#082419; font-weight:900; font-size:15px; justify-self:center;
+      color:#082419; font-weight:900; font-size:14px; justify-self:center;
       box-shadow:0 0 18px rgba(45,230,155,.55);
     }
-    .spin-btn.auto { background:radial-gradient(circle at 35% 30%,#ffe484,#e59a1c 70%,#8f5206); color:#241300; font-size:22px; }
-
-    .hud-bar {
-      background:var(--bar); border-top:1.5px solid rgba(246,200,95,.45);
-      display:grid; grid-template-columns:1fr 1fr 1fr 34px; align-items:center;
-      padding:8px 10px; gap:6px; font-size:12px; color:var(--text);
-    }
-    .hud-cell {
-      background:rgba(255,255,255,.06); border-radius:8px; padding:5px 7px;
-      display:flex; align-items:center; justify-content:center; gap:5px; font-weight:800;
-    }
-    .hud-cell .lbl { color:#f6c85f; font-size:10px; }
-    .info-btn {
-      background:transparent; border:1px solid rgba(246,200,95,.5); color:var(--gold);
-      border-radius:50%; width:24px; height:24px; font-weight:800; cursor:pointer;
+    .spin-btn.auto {
+      background:radial-gradient(circle at 35% 30%,#ffe484,#e59a1c 70%,#8f5206);
+      color:#241300; font-size:22px;
     }
     .modal {
       position:fixed; inset:0; background:rgba(0,0,0,.68); display:none;
@@ -104,233 +128,249 @@
     }
     .auto-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:12px 0; }
     .auto-grid button { padding:10px; border-radius:10px; border:1px solid #555; background:#32303a; color:#fff; font-weight:800; cursor:pointer; }
+    .auto-grid button.sel { border-color:#f6c85f; color:#f6c85f; }
     .start-auto { width:100%; padding:11px; border-radius:999px; border:0; background:linear-gradient(90deg,#ffd452,#e38b16); color:#221300; font-weight:900; cursor:pointer; }
   </style>
 </head>
 <body>
 <div class="phone">
-  <div class="top-banner">2000X • CASCADE</div>
+  <div class="top-banner">2000 路中奖机会</div>
   <div class="mult-strip" id="mults">
     <div class="mult active">x1</div><div class="mult">x2</div><div class="mult">x3</div><div class="mult">x5</div>
   </div>
   <div class="board" id="board"></div>
-  <div class="win-ribbon" id="ribbon">0</div>
+  <div class="win-ribbon" id="ribbon">赢得 0.00</div>
+  <div class="hud-bar">
+    <div class="hud-cell"><span class="ico">💰</span><span id="balance">100.00</span></div>
+    <div class="hud-cell"><span class="ico">🏆</span><span id="win">0.00</span></div>
+    <div class="hud-cell"><span class="ico">🎲</span><span id="bet">1.60</span></div>
+    <button class="info-btn" id="refillBtn" title="+100">i</button>
+  </div>
   <div class="spin-row">
+    <button class="sub-btn" id="speedBtn" title="Tốc độ">⚡</button>
     <button class="adj" id="betMinus">−</button>
     <button class="spin-btn" id="spinBtn">QUAY</button>
     <button class="adj" id="betPlus">+</button>
-  </div>
-  <div class="hud-bar">
-    <div class="hud-cell"><span class="lbl">GỐC</span><span id="balance">10000</span></div>
-    <div class="hud-cell"><span class="lbl">THẮNG</span><span id="win">0</span></div>
-    <div class="hud-cell"><span class="lbl">CƯỢC</span><span id="bet">100</span></div>
-    <button class="info-btn" id="refillBtn" title="+10K">+</button>
+    <button class="sub-btn" id="autoOpenBtn" title="Auto">↻</button>
   </div>
 </div>
 
 <div class="modal" id="autoModal">
   <div class="sheet">
     <div style="display:flex;justify-content:space-between;align-items:center">
-      <strong>AUTO</strong>
+      <strong>自动旋转</strong>
       <button id="closeModal" style="background:none;border:0;color:#fff;font-size:18px;cursor:pointer">✕</button>
     </div>
     <div class="auto-grid" id="autoOpts">
-      <button data-n="10">10</button><button data-n="30">30</button><button data-n="50">50</button>
-      <button data-n="80">80</button><button data-n="100">100</button><button data-n="0">✕</button>
+      <button data-n="10">10</button>
+      <button data-n="30">30</button>
+      <button data-n="50" class="sel">50</button>
+      <button data-n="80">80</button>
+      <button data-n="1000">1000</button>
+      <button data-n="0">✕</button>
     </div>
-    <button class="start-auto" id="confirmAuto">OK</button>
+    <button class="start-auto" id="confirmAuto">开始</button>
   </div>
 </div>
 
 <script>
-const BETS = [20, 50, 100, 200, 500, 1000, 2000];
+const COLS = 5, ROWS = 5;
+const BETS = [0.40, 0.80, 1.20, 1.50, 1.60, 2.00, 5.00, 10.00];
 const MULTS = [1, 2, 3, 5];
 const TILES = [
-  { id:'zhong', tall:true },
-  { id:'fa',    tall:true },
-  { id:'wan8',  tall:false },
-  { id:'tong2', tall:false },
-  { id:'tong3', tall:false },
-  { id:'tong5', tall:false },
-  { id:'tong9', tall:false },
-  { id:'tiao2', tall:false },
-  { id:'bai',   tall:false }
+  { id:'zhong', pay:1.8 },
+  { id:'fa',    pay:1.6 },
+  { id:'wan8',  pay:1.4 },
+  { id:'tong2', pay:1.0 },
+  { id:'tong3', pay:1.0 },
+  { id:'tong5', pay:1.2 },
+  { id:'tiao2', pay:1.0 },
+  { id:'bai',   pay:1.2 }
 ];
-let balance = 10000, betIdx = 2, autoLeft = 0, selectedAuto = 50, busy = false;
-let cols = [];
+let balance = 100.00, betIdx = 4, autoLeft = 0, selectedAuto = 50, busy = false, fast = false;
+let board = []; // [col][row]
 
-function dot(cx, cy, r, fill, ring = true) {
-  return `${ring ? `<circle cx="${cx}" cy="${cy}" r="${r+2.4}" fill="none" stroke="${fill}" stroke-width="2.2"/>` : ''}<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}"/>`;
+function dot(cx, cy, r, fill) {
+  return `<circle cx="${cx}" cy="${cy}" r="${r+2}" fill="none" stroke="${fill}" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}"/>`;
 }
 
 function tileArtSVG(t) {
-  const h = t.tall ? 180 : 100;
-  const uid = `${t.id}_${t.tall?1:0}_${t.gold?1:0}_${t.wild?1:0}_${Math.random().toString(36).slice(2,6)}`;
-
+  const uid = `${t.id}_${t.gold?1:0}_${t.wild?1:0}_${Math.random().toString(36).slice(2,6)}`;
   const bg = t.wild
-    ? `<defs><linearGradient id="bg_${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff922b"/><stop offset="55%" stop-color="#d62828"/><stop offset="100%" stop-color="#7c0d0d"/></linearGradient></defs>
-       <rect x="2" y="2" width="96" height="${h-4}" rx="12" fill="url(#bg_${uid})" stroke="#ffe066" stroke-width="4"/>
-       <circle cx="50" cy="${h/2}" r="${t.tall?46:32}" fill="#ffd43b" opacity=".25"/>`
+    ? `<defs><linearGradient id="bg_${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffef9e"/><stop offset="55%" stop-color="#f2b729"/><stop offset="100%" stop-color="#c97a06"/></linearGradient></defs>
+       <rect x="2" y="2" width="96" height="96" rx="12" fill="url(#bg_${uid})" stroke="#fff6b8" stroke-width="4"/>`
     : t.gold
-      ? `<defs><linearGradient id="bg_${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff8c4"/><stop offset="60%" stop-color="#f2ba29"/><stop offset="100%" stop-color="#c47d09"/></linearGradient></defs>
-         <rect x="2" y="2" width="96" height="${h-4}" rx="12" fill="url(#bg_${uid})" stroke="#fff3a1" stroke-width="3.5"/>`
-      : `<defs><linearGradient id="bg_${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#e5decb"/></linearGradient></defs>
-         <rect x="2" y="2" width="96" height="${h-4}" rx="12" fill="url(#bg_${uid})" stroke="#b6ab94" stroke-width="2.5"/>`;
+      ? `<defs><linearGradient id="bg_${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff8c4"/><stop offset="60%" stop-color="#f5c333"/><stop offset="100%" stop-color="#c9820a"/></linearGradient></defs>
+         <rect x="2" y="2" width="96" height="96" rx="12" fill="url(#bg_${uid})" stroke="#fff3a1" stroke-width="3.5"/>`
+      : `<defs><linearGradient id="bg_${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#e7e1d1"/></linearGradient></defs>
+         <rect x="2" y="2" width="96" height="96" rx="12" fill="url(#bg_${uid})" stroke="#b8ae97" stroke-width="2.5"/>`;
 
   if (t.wild) {
-    return `<svg viewBox="0 0 100 ${h}" xmlns="http://www.w3.org/2000/svg">${bg}
-      <text x="50" y="${h/2+24}" text-anchor="middle" font-size="${t.tall?78:62}" font-weight="900" fill="#fff3b0" stroke="#7d1200" stroke-width="2.5" font-family="'Noto Serif SC',serif">胡</text>
+    return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">${bg}
+      <text x="50" y="64" text-anchor="middle" font-size="38" font-weight="900" fill="#c92a2a" stroke="#fff3b0" stroke-width="1.5" font-family="'Noto Serif SC',serif">百搭</text>
     </svg>`;
   }
 
   let inner = '';
   switch (t.id) {
     case 'zhong':
-      inner = `<rect x="14" y="14" width="72" height="${h-28}" rx="8" fill="none" stroke="#c92a2a" stroke-width="2.4" opacity=".4"/>
-               <text x="50" y="${h/2+24}" text-anchor="middle" font-size="${t.tall?78:60}" font-weight="900" fill="#c92a2a" font-family="'Noto Serif SC',serif">中</text>`;
+      inner = `<text x="50" y="72" text-anchor="middle" font-size="66" font-weight="900" fill="#c92a2a" font-family="'Noto Serif SC',serif">中</text>`;
       break;
     case 'fa':
-      inner = `<text x="50" y="${h/2+24}" text-anchor="middle" font-size="${t.tall?74:58}" font-weight="900" fill="#178a4c" font-family="'Noto Serif SC',serif">發</text>`;
+      inner = `<text x="50" y="72" text-anchor="middle" font-size="64" font-weight="900" fill="#178a4c" font-family="'Noto Serif SC',serif">發</text>`;
       break;
     case 'wan8':
-      inner = `<text x="50" y="45" text-anchor="middle" font-size="35" font-weight="900" fill="#198754" font-family="'Noto Serif SC',serif">八</text>
-               <text x="50" y="86" text-anchor="middle" font-size="40" font-weight="900" fill="#c92a2a" font-family="'Noto Serif SC',serif">萬</text>`;
+      inner = `<text x="50" y="42" text-anchor="middle" font-size="34" font-weight="900" fill="#198754" font-family="'Noto Serif SC',serif">八</text>
+               <text x="50" y="84" text-anchor="middle" font-size="40" font-weight="900" fill="#c92a2a" font-family="'Noto Serif SC',serif">萬</text>`;
       break;
     case 'tong2':
-      inner = dot(50, 31, 8.5, '#198754') + dot(50, 69, 8.5, '#1c64b8');
+      inner = dot(50, 29, 9, '#198754') + dot(50, 71, 9, '#1c64b8');
       break;
     case 'tong3':
-      inner = dot(28, 28, 7.5, '#198754') + dot(50, 50, 7.5, '#c92a2a') + dot(72, 72, 7.5, '#1c64b8');
+      inner = dot(26, 26, 8, '#198754') + dot(50, 50, 8, '#c92a2a') + dot(74, 74, 8, '#1c64b8');
       break;
     case 'tong5':
-      inner = dot(28,28,7,'#198754') + dot(72,28,7,'#1c64b8') + dot(50,50,7.5,'#c92a2a') + dot(28,72,7,'#1c64b8') + dot(72,72,7,'#198754');
+      inner = dot(26,26,7.5,'#198754') + dot(74,26,7.5,'#1c64b8') + dot(50,50,8,'#c92a2a') + dot(26,74,7.5,'#1c64b8') + dot(74,74,7.5,'#198754');
       break;
-    case 'tong9': {
-      const xs = [26,50,74], ys = [26,50,74], cs = ['#198754','#c92a2a','#1c64b8'];
-      inner = ys.flatMap((y,ri) => xs.map((x,ci) => dot(x,y,5.6,cs[(ri+ci)%3],false))).join('');
-      break;
-    }
     case 'tiao2':
       inner = [35,65].map((x,i) => `
-        <rect x="${x-6}" y="20" width="12" height="60" rx="5" fill="${i===0?'#198754':'#1c64b8'}"/>
-        <rect x="${x-8}" y="45" width="16" height="8" rx="3" fill="#fff5b8"/>
+        <rect x="${x-6}" y="18" width="12" height="64" rx="5" fill="${i===0?'#198754':'#1c64b8'}"/>
+        <rect x="${x-8}" y="46" width="16" height="8" rx="3" fill="#fff5b8"/>
       `).join('');
       break;
     case 'bai':
       inner = `<rect x="20" y="20" width="60" height="60" rx="6" fill="none" stroke="#264b96" stroke-width="5.5"/>`;
       break;
   }
-  return `<svg viewBox="0 0 100 ${h}" xmlns="http://www.w3.org/2000/svg">${bg}${inner}</svg>`;
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">${bg}${inner}</svg>`;
 }
 
-const randTile = (col) => {
-  const pool = TILES.filter(t => !t.tall || Math.random() < 0.35);
-  const base = pool[Math.floor(Math.random() * pool.length)] || TILES[2];
-  const gold = !base.tall && col >= 1 && col <= 3 && Math.random() < 0.24;
-  return { ...base, gold, wild:false, hit:false, drop:true };
+const randTile = (c, dist = 1) => {
+  const base = TILES[Math.floor(Math.random() * TILES.length)];
+  const gold = c >= 1 && c <= 3 && Math.random() < 0.2;
+  return { ...base, gold, wild:false, hit:false, pop:false, drop:true, dist };
 };
 
-function initCols() {
-  cols = Array.from({length:5}, (_, c) => {
-    const arr = [];
-    let units = 0;
-    while (units < 4) {
-      const t = randTile(c);
-      const u = t.tall && units <= 2 ? 2 : 1;
-      arr.push({ ...t, tall: u === 2 });
-      units += u;
-    }
-    return arr;
-  });
+function initBoard() {
+  board = Array.from({length:COLS}, (_, c) =>
+    Array.from({length:ROWS}, (_, r) => randTile(c, ROWS - r))
+  );
 }
 
 function render() {
   const el = document.getElementById('board');
   el.innerHTML = '';
-  cols.forEach((col, c) => {
+  for (let c = 0; c < COLS; c++) {
     const d = document.createElement('div');
     d.className = 'col';
-    col.forEach(t => {
-      const tile = document.createElement('div');
-      tile.className = `tile ${t.tall?'tall':''} ${t.hit?'hit':''} ${t.drop?'drop':''}`;
-      tile.style.setProperty('--d', `${c*0.05}s`);
-      tile.innerHTML = tileArtSVG(t);
-      d.appendChild(tile);
+    for (let r = 0; r < ROWS; r++) {
+      const t = board[c][r];
+      const cell = document.createElement('div');
+      cell.className = `tile ${t.hit?'hit':''} ${t.pop?'pop':''} ${t.drop?'drop':''}`;
+      cell.style.setProperty('--d', `${c*0.04}s`);
+      cell.style.setProperty('--dist', t.dist || 1);
+      cell.innerHTML = tileArtSVG(t);
+      d.appendChild(cell);
       t.drop = false;
-    });
+    }
     el.appendChild(d);
-  });
-  document.getElementById('balance').textContent = balance;
-  document.getElementById('bet').textContent = BETS[betIdx];
+  }
+  document.getElementById('balance').textContent = balance.toFixed(2);
+  document.getElementById('bet').textContent = BETS[betIdx].toFixed(2);
   const sb = document.getElementById('spinBtn');
   sb.classList.toggle('auto', autoLeft > 0);
   sb.textContent = autoLeft > 0 ? autoLeft : 'QUAY';
 }
 
-const sleep = ms => new Promise(r => setTimeout(r, ms));
+const sleep = ms => new Promise(r => setTimeout(r, fast ? ms * 0.55 : ms));
 
 function findHits() {
   const hitIds = new Set();
   for (const t of TILES) {
     let run = 0;
-    for (let c = 0; c < 5; c++) {
-      if (cols[c].some(x => x.id === t.id || x.wild)) run++;
+    for (let c = 0; c < COLS; c++) {
+      if (board[c].some(x => x.id === t.id || x.wild)) run++;
       else break;
     }
     if (run >= 3) hitIds.add(t.id);
   }
-  let count = 0;
-  cols.forEach(col => col.forEach(x => {
-    if (hitIds.has(x.id) || (hitIds.size && x.wild)) { x.hit = true; count++; }
-  }));
-  return count;
+  let count = 0, basePay = 0;
+  for (let c = 0; c < COLS; c++) {
+    for (let r = 0; r < ROWS; r++) {
+      const x = board[c][r];
+      if (hitIds.has(x.id) || (hitIds.size && x.wild)) {
+        x.hit = true;
+        count++;
+        basePay += x.pay || 1;
+      }
+    }
+  }
+  return { count, basePay };
 }
 
-function cascade(c) {
-  const next = [];
+function cascadeCol(c) {
+  const kept = [];
   let removed = 0;
-  cols[c].forEach(x => {
+  for (let r = ROWS - 1; r >= 0; r--) {
+    const x = board[c][r];
     if (x.hit) {
-      removed++;
-      if (x.gold && !x.wild) { next.push({ ...x, gold:false, wild:true, tall:false, hit:false, drop:false }); removed--; }
-    } else next.push({ ...x, drop:false });
-  });
-  for (let i = 0; i < removed; i++) next.unshift(randTile(c));
-  cols[c] = next;
+      if (x.gold && !x.wild) {
+        kept.unshift({ ...x, gold:false, wild:true, hit:false, pop:false, drop:false });
+      } else {
+        removed++;
+      }
+    } else {
+      kept.unshift({ ...x, hit:false, pop:false, drop:removed > 0, dist:Math.max(1, removed) });
+    }
+  }
+  for (let i = 0; i < removed; i++) {
+    kept.unshift(randTile(c, removed));
+  }
+  board[c] = kept;
 }
 
 async function spinOnce() {
   const bet = BETS[betIdx];
-  if (autoLeft === 0 && balance < bet) { autoLeft = 0; return; }
-  if (autoLeft === 0) balance -= bet;
-  else autoLeft--;
+  if (autoLeft === 0 && balance < bet) return;
+  if (autoLeft > 0 && balance < bet) { autoLeft = 0; return; }
+  balance = Math.max(0, +(balance - bet).toFixed(2));
+  if (autoLeft > 0) autoLeft--;
 
   let totalWin = 0, step = 0;
-  document.getElementById('win').textContent = 0;
-  initCols();
+  document.getElementById('win').textContent = '0.00';
+  document.getElementById('ribbon').textContent = '赢得 0.00';
+  initBoard();
   render();
   await sleep(420);
 
   while (true) {
     const m = MULTS[Math.min(step, MULTS.length - 1)];
     document.querySelectorAll('.mult').forEach((el, i) => el.classList.toggle('active', i === Math.min(step, 3)));
-    const hits = findHits();
-    if (!hits) break;
-    const gain = Math.round(hits * (bet * 0.22) * m);
-    totalWin += gain;
-    document.getElementById('win').textContent = totalWin;
-    document.getElementById('ribbon').textContent = `x${m}  +${gain}`;
-    render();
-    await sleep(420);
-    for (let c = 0; c < 5; c++) cascade(c);
+    const { count, basePay } = findHits();
+    if (!count) break;
+
+    const gain = +(bet * 0.14 * basePay * m).toFixed(2);
+    totalWin = +(totalWin + gain).toFixed(2);
+    document.getElementById('win').textContent = totalWin.toFixed(2);
+    document.getElementById('ribbon').textContent = `赢得 ${gain.toFixed(2)}`;
     render();
     await sleep(360);
+
+    for (let c = 0; c < COLS; c++)
+      for (let r = 0; r < ROWS; r++)
+        if (board[c][r].hit && !(board[c][r].gold && !board[c][r].wild)) board[c][r].pop = true;
+    render();
+    await sleep(240);
+
+    for (let c = 0; c < COLS; c++) cascadeCol(c);
+    render();
+    await sleep(380);
     step++;
   }
 
-  balance += totalWin;
+  balance = +(balance + totalWin).toFixed(2);
   document.querySelectorAll('.mult').forEach((el, i) => el.classList.toggle('active', i === 0));
-  document.getElementById('ribbon').textContent = totalWin ? `${totalWin}` : '0';
+  document.getElementById('ribbon').textContent = totalWin > 0 ? `共赢得 ${totalWin.toFixed(2)}` : '赢得 0.00';
   render();
 }
 
@@ -339,33 +379,35 @@ async function loop() {
   busy = true;
   do {
     await spinOnce();
-    if (autoLeft > 0) await sleep(320);
+    if (autoLeft > 0) await sleep(260);
   } while (autoLeft > 0 && balance >= BETS[betIdx]);
   autoLeft = 0;
   busy = false;
   render();
 }
 
-let holdTimer = null;
-const spinBtn = document.getElementById('spinBtn');
-spinBtn.addEventListener('pointerdown', () => {
-  holdTimer = setTimeout(() => { holdTimer = null; document.getElementById('autoModal').classList.add('open'); }, 550);
-});
-spinBtn.addEventListener('pointerup', () => {
-  if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; if (autoLeft > 0) autoLeft = 0; else loop(); }
-});
+document.getElementById('spinBtn').onclick = () => {
+  if (autoLeft > 0) autoLeft = 0;
+  else loop();
+};
+document.getElementById('autoOpenBtn').onclick = () => document.getElementById('autoModal').classList.add('open');
+document.getElementById('speedBtn').onclick = (e) => { fast = !fast; e.currentTarget.style.borderColor = fast ? '#51cf66' : 'rgba(246,200,95,.3)'; };
 document.getElementById('betMinus').onclick = () => { if (!busy) { betIdx = Math.max(0, betIdx - 1); render(); } };
 document.getElementById('betPlus').onclick  = () => { if (!busy) { betIdx = Math.min(BETS.length - 1, betIdx + 1); render(); } };
-document.getElementById('refillBtn').onclick= () => { if (!busy) { balance += 10000; render(); } };
+document.getElementById('refillBtn').onclick= () => { if (!busy) { balance = +(balance + 100).toFixed(2); render(); } };
 document.getElementById('closeModal').onclick = () => document.getElementById('autoModal').classList.remove('open');
-document.querySelectorAll('#autoOpts button').forEach(b => b.onclick = () => { selectedAuto = +b.dataset.n; });
+document.querySelectorAll('#autoOpts button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#autoOpts button').forEach(x => x.classList.remove('sel'));
+  b.classList.add('sel');
+  selectedAuto = +b.dataset.n;
+});
 document.getElementById('confirmAuto').onclick = () => {
   document.getElementById('autoModal').classList.remove('open');
   if (selectedAuto > 0) { autoLeft = selectedAuto; loop(); }
 };
 
 if (window.Telegram?.WebApp) { Telegram.WebApp.ready(); Telegram.WebApp.expand(); }
-initCols();
+initBoard();
 render();
 </script>
 </body>
