@@ -3,12 +3,11 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
-  <title>Mahjong Ways — Layout Clone</title>
+  <title>Mahjong Ways — Exact Tiles</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg:#162421; --frame:#c94b3b; --gold:#f6c85f; --gold-dark:#8f5a14;
-      --bar:#1b1a1e; --text:#fff7e0;
+      --bg:#152320; --gold:#f6c85f; --bar:#19181d; --text:#fff7e0;
     }
     * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; user-select:none; -webkit-tap-highlight-color:transparent; }
     body {
@@ -17,13 +16,13 @@
     }
     .phone {
       width:100%; max-width:410px; border-radius:18px; overflow:hidden;
-      background:linear-gradient(180deg,#d85a44 0%, #9d2f24 65%, #5b2614 100%);
+      background:linear-gradient(180deg,#d85a44 0%, #9d2f24 68%, #5b2614 100%);
       border:3px solid var(--gold); box-shadow:0 22px 55px rgba(0,0,0,.65);
       display:flex; flex-direction:column;
     }
     .top-banner {
       text-align:center; padding:6px 10px 2px; font-size:12px; font-weight:800;
-      color:#ffe699; letter-spacing:.04em; text-shadow:0 2px 4px rgba(0,0,0,.5);
+      color:#ffe699; letter-spacing:.06em; text-shadow:0 2px 4px rgba(0,0,0,.5);
     }
     .mult-strip {
       display:grid; grid-template-columns:repeat(4,1fr); align-items:center;
@@ -39,34 +38,24 @@
     }
     .board {
       margin:0 10px; padding:6px; border-radius:12px;
-      background:#f4efe4; border:2px solid var(--gold);
+      background:linear-gradient(180deg,#f7efe0,#e5dccb); border:2px solid var(--gold);
       display:grid; grid-template-columns:repeat(5,1fr); gap:4px;
-      position:relative; overflow:hidden; min-height:330px;
+      position:relative; overflow:hidden; min-height:336px;
     }
     .col { display:flex; flex-direction:column; gap:4px; }
     .tile {
-      position:relative; border-radius:7px; background:linear-gradient(180deg,#ffffff,#e7e1d3);
-      border:1.5px solid #b5ab96; box-shadow:0 3px 0 #9f947e;
-      display:flex; flex-direction:column; align-items:center; justify-content:center;
-      height:76px; font-weight:900; overflow:hidden;
+      position:relative; border-radius:8px; height:76px; overflow:hidden;
+      box-shadow:0 3px 0 rgba(0,0,0,.35);
     }
     .tile.tall { height:156px; }
-    .tile.gold {
-      background:linear-gradient(180deg,#fff3b0,#f2b830);
-      border-color:#ff9f1c; box-shadow:0 0 0 2px #fff2a6 inset, 0 3px 0 #b36b00;
+    .tile svg { width:100%; height:100%; display:block; }
+    .tile.hit {
+      animation:pulseHit .26s ease infinite alternate;
+      box-shadow:0 0 14px rgba(255,224,102,.95); z-index:2;
     }
-    .tile.wild {
-      background:linear-gradient(180deg,#ff6b35,#c92a2a);
-      border-color:#ffe066; color:#fff5b8; box-shadow:0 0 12px rgba(255,180,40,.85);
-    }
-    .tile.hit { animation:pulseHit .28s ease infinite alternate; z-index:2; }
-    .tile.drop { animation:dropIn .36s cubic-bezier(.2,1.2,.35,1) var(--d,0s) both; }
+    .tile.drop { animation:dropIn .38s cubic-bezier(.2,1.2,.35,1) var(--d,0s) both; }
     @keyframes pulseHit { from{transform:scale(1)} to{transform:scale(1.06)} }
-    @keyframes dropIn { from{transform:translateY(-140%);opacity:.3} to{transform:translateY(0);opacity:1} }
-    .glyph { font-size:28px; line-height:1.05; }
-    .tile.tall .glyph { font-size:42px; }
-    .sub { font-size:9px; opacity:.75; margin-top:2px; }
-    .c-red { color:#c92a2a; } .c-green { color:#1f8a4c; } .c-blue { color:#1c64b8; } .c-gold { color:#9c5d00; }
+    @keyframes dropIn { from{transform:translateY(-150%);opacity:.35} to{transform:translateY(0);opacity:1} }
 
     .win-ribbon {
       margin:8px 14px 6px; padding:5px 10px; border-radius:999px; text-align:center;
@@ -120,12 +109,12 @@
 </head>
 <body>
 <div class="phone">
-  <div class="top-banner">XU ẢO GIẢI TRÍ • CASCADE MẠT CHƯỢC</div>
+  <div class="top-banner">2000X • CASCADE</div>
   <div class="mult-strip" id="mults">
     <div class="mult active">x1</div><div class="mult">x2</div><div class="mult">x3</div><div class="mult">x5</div>
   </div>
   <div class="board" id="board"></div>
-  <div class="win-ribbon" id="ribbon">Sẵn sàng quay — chạm giữ QUAY để chọn Auto</div>
+  <div class="win-ribbon" id="ribbon">0</div>
   <div class="spin-row">
     <button class="adj" id="betMinus">−</button>
     <button class="spin-btn" id="spinBtn">QUAY</button>
@@ -135,21 +124,21 @@
     <div class="hud-cell"><span class="lbl">GỐC</span><span id="balance">10000</span></div>
     <div class="hud-cell"><span class="lbl">THẮNG</span><span id="win">0</span></div>
     <div class="hud-cell"><span class="lbl">CƯỢC</span><span id="bet">100</span></div>
-    <button class="info-btn" id="refillBtn" title="+10K xu ảo">+</button>
+    <button class="info-btn" id="refillBtn" title="+10K">+</button>
   </div>
 </div>
 
 <div class="modal" id="autoModal">
   <div class="sheet">
     <div style="display:flex;justify-content:space-between;align-items:center">
-      <strong>Tự động quay</strong>
+      <strong>AUTO</strong>
       <button id="closeModal" style="background:none;border:0;color:#fff;font-size:18px;cursor:pointer">✕</button>
     </div>
     <div class="auto-grid" id="autoOpts">
       <button data-n="10">10</button><button data-n="30">30</button><button data-n="50">50</button>
-      <button data-n="80">80</button><button data-n="100">100</button><button data-n="0">Hủy</button>
+      <button data-n="80">80</button><button data-n="100">100</button><button data-n="0">✕</button>
     </div>
-    <button class="start-auto" id="confirmAuto">Bắt đầu</button>
+    <button class="start-auto" id="confirmAuto">OK</button>
   </div>
 </div>
 
@@ -157,15 +146,82 @@
 const BETS = [20, 50, 100, 200, 500, 1000, 2000];
 const MULTS = [1, 2, 3, 5];
 const TILES = [
-  { id:'zhong', g:'中', sub:'Hồng', cls:'c-red', tall:true },
-  { id:'fa',    g:'發', sub:'Phát', cls:'c-green', tall:true },
-  { id:'wan8',  g:'八萬', sub:'8 Vạn', cls:'c-red', tall:false },
-  { id:'bing',  g:'筒', sub:'Đồng', cls:'c-blue', tall:false },
-  { id:'tiao',  g:'條', sub:'Sách', cls:'c-green', tall:false },
-  { id:'bai',   g:'白', sub:'Bạch', cls:'c-gold', tall:false }
+  { id:'zhong', tall:true },
+  { id:'fa',    tall:true },
+  { id:'wan8',  tall:false },
+  { id:'tong2', tall:false },
+  { id:'tong3', tall:false },
+  { id:'tong5', tall:false },
+  { id:'tong9', tall:false },
+  { id:'tiao2', tall:false },
+  { id:'bai',   tall:false }
 ];
 let balance = 10000, betIdx = 2, autoLeft = 0, selectedAuto = 50, busy = false;
 let cols = [];
+
+function dot(cx, cy, r, fill, ring = true) {
+  return `${ring ? `<circle cx="${cx}" cy="${cy}" r="${r+2.4}" fill="none" stroke="${fill}" stroke-width="2.2"/>` : ''}<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}"/>`;
+}
+
+function tileArtSVG(t) {
+  const h = t.tall ? 180 : 100;
+  const uid = `${t.id}_${t.tall?1:0}_${t.gold?1:0}_${t.wild?1:0}_${Math.random().toString(36).slice(2,6)}`;
+
+  const bg = t.wild
+    ? `<defs><linearGradient id="bg_${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff922b"/><stop offset="55%" stop-color="#d62828"/><stop offset="100%" stop-color="#7c0d0d"/></linearGradient></defs>
+       <rect x="2" y="2" width="96" height="${h-4}" rx="12" fill="url(#bg_${uid})" stroke="#ffe066" stroke-width="4"/>
+       <circle cx="50" cy="${h/2}" r="${t.tall?46:32}" fill="#ffd43b" opacity=".25"/>`
+    : t.gold
+      ? `<defs><linearGradient id="bg_${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff8c4"/><stop offset="60%" stop-color="#f2ba29"/><stop offset="100%" stop-color="#c47d09"/></linearGradient></defs>
+         <rect x="2" y="2" width="96" height="${h-4}" rx="12" fill="url(#bg_${uid})" stroke="#fff3a1" stroke-width="3.5"/>`
+      : `<defs><linearGradient id="bg_${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#e5decb"/></linearGradient></defs>
+         <rect x="2" y="2" width="96" height="${h-4}" rx="12" fill="url(#bg_${uid})" stroke="#b6ab94" stroke-width="2.5"/>`;
+
+  if (t.wild) {
+    return `<svg viewBox="0 0 100 ${h}" xmlns="http://www.w3.org/2000/svg">${bg}
+      <text x="50" y="${h/2+24}" text-anchor="middle" font-size="${t.tall?78:62}" font-weight="900" fill="#fff3b0" stroke="#7d1200" stroke-width="2.5" font-family="'Noto Serif SC',serif">胡</text>
+    </svg>`;
+  }
+
+  let inner = '';
+  switch (t.id) {
+    case 'zhong':
+      inner = `<rect x="14" y="14" width="72" height="${h-28}" rx="8" fill="none" stroke="#c92a2a" stroke-width="2.4" opacity=".4"/>
+               <text x="50" y="${h/2+24}" text-anchor="middle" font-size="${t.tall?78:60}" font-weight="900" fill="#c92a2a" font-family="'Noto Serif SC',serif">中</text>`;
+      break;
+    case 'fa':
+      inner = `<text x="50" y="${h/2+24}" text-anchor="middle" font-size="${t.tall?74:58}" font-weight="900" fill="#178a4c" font-family="'Noto Serif SC',serif">發</text>`;
+      break;
+    case 'wan8':
+      inner = `<text x="50" y="45" text-anchor="middle" font-size="35" font-weight="900" fill="#198754" font-family="'Noto Serif SC',serif">八</text>
+               <text x="50" y="86" text-anchor="middle" font-size="40" font-weight="900" fill="#c92a2a" font-family="'Noto Serif SC',serif">萬</text>`;
+      break;
+    case 'tong2':
+      inner = dot(50, 31, 8.5, '#198754') + dot(50, 69, 8.5, '#1c64b8');
+      break;
+    case 'tong3':
+      inner = dot(28, 28, 7.5, '#198754') + dot(50, 50, 7.5, '#c92a2a') + dot(72, 72, 7.5, '#1c64b8');
+      break;
+    case 'tong5':
+      inner = dot(28,28,7,'#198754') + dot(72,28,7,'#1c64b8') + dot(50,50,7.5,'#c92a2a') + dot(28,72,7,'#1c64b8') + dot(72,72,7,'#198754');
+      break;
+    case 'tong9': {
+      const xs = [26,50,74], ys = [26,50,74], cs = ['#198754','#c92a2a','#1c64b8'];
+      inner = ys.flatMap((y,ri) => xs.map((x,ci) => dot(x,y,5.6,cs[(ri+ci)%3],false))).join('');
+      break;
+    }
+    case 'tiao2':
+      inner = [35,65].map((x,i) => `
+        <rect x="${x-6}" y="20" width="12" height="60" rx="5" fill="${i===0?'#198754':'#1c64b8'}"/>
+        <rect x="${x-8}" y="45" width="16" height="8" rx="3" fill="#fff5b8"/>
+      `).join('');
+      break;
+    case 'bai':
+      inner = `<rect x="20" y="20" width="60" height="60" rx="6" fill="none" stroke="#264b96" stroke-width="5.5"/>`;
+      break;
+  }
+  return `<svg viewBox="0 0 100 ${h}" xmlns="http://www.w3.org/2000/svg">${bg}${inner}</svg>`;
+}
 
 const randTile = (col) => {
   const pool = TILES.filter(t => !t.tall || Math.random() < 0.35);
@@ -196,9 +252,9 @@ function render() {
     d.className = 'col';
     col.forEach(t => {
       const tile = document.createElement('div');
-      tile.className = `tile ${t.tall?'tall':''} ${t.gold?'gold':''} ${t.wild?'wild':''} ${t.hit?'hit':''} ${t.drop?'drop':''}`;
+      tile.className = `tile ${t.tall?'tall':''} ${t.hit?'hit':''} ${t.drop?'drop':''}`;
       tile.style.setProperty('--d', `${c*0.05}s`);
-      tile.innerHTML = `<div class="glyph ${t.wild?'':t.cls}">${t.wild?'胡':t.g}</div><div class="sub">${t.wild?'WILD':t.sub}</div>`;
+      tile.innerHTML = tileArtSVG(t);
       d.appendChild(tile);
       t.drop = false;
     });
@@ -263,7 +319,7 @@ async function spinOnce() {
     const gain = Math.round(hits * (bet * 0.22) * m);
     totalWin += gain;
     document.getElementById('win').textContent = totalWin;
-    document.getElementById('ribbon').textContent = `Nổ x${m}: +${gain} xu`;
+    document.getElementById('ribbon').textContent = `x${m}  +${gain}`;
     render();
     await sleep(420);
     for (let c = 0; c < 5; c++) cascade(c);
@@ -274,7 +330,7 @@ async function spinOnce() {
 
   balance += totalWin;
   document.querySelectorAll('.mult').forEach((el, i) => el.classList.toggle('active', i === 0));
-  document.getElementById('ribbon').textContent = totalWin ? `Tổng thắng: ${totalWin} xu` : 'Chưa trúng, thử lại!';
+  document.getElementById('ribbon').textContent = totalWin ? `${totalWin}` : '0';
   render();
 }
 
