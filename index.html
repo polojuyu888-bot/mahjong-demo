@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
-  <title>Mahjong Ways 2 - 4-5-5-5-4</title>
+  <title>Mahjong Ways 2</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
@@ -23,253 +23,296 @@
       display:flex;
       justify-content:center;
       align-items:center;
-      background:
-        radial-gradient(circle at 20% 85%, rgba(255,196,64,.35), transparent 45%),
-        radial-gradient(circle at 80% 85%, rgba(255,176,48,.32), transparent 45%),
-        radial-gradient(circle at 50% 20%, #3a8b75 0%, #184439 58%, #0c211c 100%);
-      padding:6px;
+      background:#1a0d08;
+      padding:0;
     }
     .phone {
       width:100%;
-      max-width:406px;
-      border-radius:20px;
-      overflow:hidden;
-      background:linear-gradient(180deg,#e46b53 0%, #cf4f39 46%, #9d341c 76%, #6e2410 100%);
-      border:2.5px solid #f4c662;
-      box-shadow:0 22px 60px rgba(0,0,0,.72);
+      max-width:414px;
+      min-height:100vh;
+      max-height:896px;
+      background:
+        radial-gradient(circle at 50% 8%, #e46350 0%, #c84533 32%, #a84824 68%, #8f3b16 100%);
       display:flex;
       flex-direction:column;
       position:relative;
-    }
-    .phone.fs-mode {
-      border-color:#ffe47a;
-      box-shadow:0 0 32px rgba(255,204,50,.55), 0 22px 55px rgba(0,0,0,.78);
+      overflow:hidden;
+      box-shadow:0 20px 60px rgba(0,0,0,.85);
     }
 
-    /* TOP HEADER & MULTIPLIER */
+    /* TOP HEADER */
     .top-header {
       position:relative;
-      padding:8px 8px 6px;
+      padding:10px 0 0;
       text-align:center;
       background:
-        radial-gradient(circle at 50% 0%, rgba(255,220,120,.28), transparent 70%),
-        linear-gradient(180deg,#d9543d,#a52c1c);
+        radial-gradient(circle at 50% 0%, rgba(255,210,130,.28), transparent 72%),
+        linear-gradient(180deg,#d8574a 0%, #be4336 100%);
+      z-index:10;
     }
     .top-banner {
-      font-size:13px;
+      font-size:16px;
       font-weight:900;
-      color:#ffe89c;
+      color:#f9cb5b;
       letter-spacing:.08em;
-      text-shadow:0 1px 3px rgba(0,0,0,.75);
+      text-shadow:0 2px 3px rgba(90,20,10,.75);
+      margin-bottom:6px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:6px;
     }
+    .banner-orn {
+      display:inline-flex;
+      width:14px;
+      height:14px;
+      border-radius:50%;
+      border:1.5px solid #ffd978;
+      align-items:center;
+      justify-content:center;
+      font-size:8px;
+      color:#fff3b8;
+      background:rgba(140,35,20,.65);
+    }
+
+    /* FULL-WIDTH TEAL MULTIPLIER RIBBON */
     .mult-ribbon {
-      margin:5px 4px 0;
-      padding:0 10px;
-      height:36px;
-      border-radius:999px;
-      background:linear-gradient(180deg,#25c4b0 0%, #0f8a7d 52%, #095b53 100%);
-      border:1.5px solid #f6cf73;
-      box-shadow:inset 0 2px 4px rgba(255,255,255,.35), 0 3px 8px rgba(0,0,0,.35);
+      width:100%;
+      height:42px;
+      background:
+        linear-gradient(180deg,#4be0ce 0%, #10a594 18%, #0a8275 78%, #075951 100%);
+      border-top:2px solid #f7cf6c;
+      border-bottom:2.5px solid #e7b552;
+      box-shadow:inset 0 2px 6px rgba(255,255,255,.35), 0 4px 10px rgba(0,0,0,.45);
       display:grid;
       grid-template-columns:repeat(4,1fr);
       align-items:center;
+      padding:0 18px;
+      position:relative;
     }
     .mult {
       text-align:center;
-      font-size:21px;
+      font-size:30px;
       font-weight:900;
       font-style:italic;
-      color:rgba(16,44,40,.62);
+      color:#0c4d46;
+      text-shadow:0 1px 0 rgba(120,240,220,.35);
       transition:all .18s ease;
+      line-height:1;
     }
     .mult.active {
-      color:#ffe85c;
-      font-size:25px;
+      color:#ffef66;
+      font-size:34px;
       transform:scale(1.08);
-      text-shadow:0 0 12px rgba(255,220,70,.95), 0 2px 0 #8a3a04;
+      text-shadow:
+        -1px -1px 0 #a84805,
+        1px -1px 0 #a84805,
+        -1px 1px 0 #a84805,
+        1px 1px 0 #a84805,
+        0 3px 0 #8a3102,
+        0 0 14px rgba(255,220,60,.95);
     }
 
-    /* SEAMLESS BOARD STAGE */
+    /* SEAMLESS 4-5-5-5-4 BOARD STAGE */
     .board-stage {
       position:relative;
-      margin:4px 8px 0;
-      padding:0;
-      border-radius:10px;
-      background:#d95740;
-      border:2px solid #e7b556;
-      box-shadow:inset 0 0 12px rgba(0,0,0,.35);
+      flex:1;
+      margin:0;
+      padding:0 18px;
+      background:
+        radial-gradient(circle at 50% 50%, #e4694f 0%, #d14e39 65%, #b83a27 100%);
       overflow:hidden;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
     }
-    .dragon-corner {
+    /* Golden corner ornaments */
+    .corner-deco {
       position:absolute;
-      width:68px;
-      height:68px;
+      width:86px;
+      height:86px;
       pointer-events:none;
-      z-index:8;
-      opacity:.96;
-      filter:drop-shadow(0 2px 4px rgba(0,0,0,.45));
+      z-index:9;
     }
-    .dc-tl { top:-6px; left:-6px; }
-    .dc-tr { top:-6px; right:-6px; transform:scaleX(-1); }
-    .dc-bl { bottom:-6px; left:-6px; transform:scaleY(-1); }
-    .dc-br { bottom:-6px; right:-6px; transform:scale(-1,-1); }
+    .cd-tl { top:-6px; left:-6px; }
+    .cd-tr { top:-6px; right:-6px; transform:scaleX(-1); }
+    .cd-bl { bottom:-6px; left:-6px; transform:scaleY(-1); }
+    .cd-br { bottom:-6px; right:-6px; transform:scale(-1,-1); }
 
     .cols {
       display:grid;
       grid-template-columns:repeat(5,1fr);
-      gap:0;
+      gap:2px;
       align-items:center;
       position:relative;
       z-index:2;
+      height:100%;
+      min-height:460px;
     }
     .col {
       display:flex;
       flex-direction:column;
-      gap:0;
+      gap:2px;
       align-items:center;
+      justify-content:center;
+      height:100%;
       position:relative;
     }
-    .col.outer { padding:26px 0; }
-    .col.inner { padding:0; }
 
     .peek {
       width:100%;
-      height:12px;
+      height:36px;
       overflow:hidden;
-      opacity:.92;
       pointer-events:none;
-      line-height:0;
+      position:relative;
+      flex:0 0 auto;
     }
-    .peek svg, .tile svg.tile-art { width:100%; height:100%; display:block; }
+    .col.inner .peek { height:24px; }
+    .col.outer .peek { height:58px; }
 
-    /* TILES: ZERO GAP, NO OUTER BORDER */
+    .peek .tile-inner {
+      width:100%;
+      height:86px;
+      position:absolute;
+      left:0;
+    }
+    .peek.top .tile-inner { bottom:0; }
+    .peek.bot .tile-inner { top:0; }
+
+    /* 3D MAHJONG TILES */
     .tile {
       position:relative;
       width:100%;
-      height:64px;
-      border-radius:0;
-      overflow:visible;
-      transform:scale(1);
-      opacity:1;
+      height:84px;
+      flex:0 0 auto;
       perspective:520px;
       transition:filter .16s ease;
     }
+    .tile-inner {
+      width:100%;
+      height:100%;
+      border-radius:8px;
+      overflow:hidden;
+      background:linear-gradient(180deg,#ffffff 0%, #f5f3ee 58%, #ddd9cf 100%);
+      border:1px solid #d5cfc3;
+      box-shadow:
+        inset 0 2px 2px #ffffff,
+        inset 0 -3px 0 #c9c3b6,
+        0 3px 0 #9f988c,
+        0 4px 6px rgba(0,0,0,.38);
+      position:relative;
+    }
+    .tile-inner.gold {
+      background:linear-gradient(180deg,#fff7a8 0%, #ffe055 45%, #f5b922 100%);
+      border:1.5px solid #e6a817;
+      box-shadow:
+        inset 0 2px 3px #fffde0,
+        inset 0 -3px 0 #d48c0a,
+        0 3px 0 #a36404,
+        0 4px 6px rgba(0,0,0,.42);
+    }
+    .tile-inner.wild {
+      background:linear-gradient(180deg,#fff8b8 0%, #f7c733 52%, #cf8408 100%);
+      border:1.5px solid #ffea85;
+      box-shadow:
+        inset 0 2px 4px #fffde0,
+        inset 0 -3px 0 #a36202,
+        0 3px 0 #754300,
+        0 0 12px rgba(255,216,70,.65);
+    }
     .tile svg.tile-art {
-      border-radius:0;
-      box-shadow:none;
+      width:100%;
+      height:100%;
+      display:block;
     }
 
-    .board-stage.has-win .tile:not(.hit) {
-      filter:brightness(0.45) saturate(0.75);
-    }
+    /* DIM NON-WINNING TILES */
+    .board-stage.has-win .tile:not(.hit),
     .board-stage.has-win .peek {
-      filter:brightness(0.45);
+      filter:brightness(0.42) saturate(0.75);
     }
-
     .tile.hit {
       z-index:6;
       animation:winPulse .26s ease-in-out infinite alternate;
     }
-    .tile.hit::after {
-      content:"";
-      position:absolute;
-      inset:0;
-      pointer-events:none;
-      border:2.5px solid #fff394;
-      box-shadow:inset 0 0 14px rgba(255,225,70,.95), 0 0 12px rgba(255,215,50,.95);
+    .tile.hit .tile-inner {
+      box-shadow:
+        0 0 0 2.5px #fff59a,
+        0 0 16px rgba(255,220,60,1);
     }
     @keyframes winPulse {
       0%   { transform:scale(1); filter:brightness(1.06); }
-      100% { transform:scale(1.03); filter:brightness(1.3); }
+      100% { transform:scale(1.04); filter:brightness(1.28); }
     }
 
     .tile.pop {
       z-index:7;
       pointer-events:none;
-      animation:flipLRVanish var(--popDur,.44s) cubic-bezier(.35,.05,.65,.95) forwards;
+      animation:flipLRVanish var(--popDur,.42s) cubic-bezier(.35,.05,.65,.95) forwards;
     }
     @keyframes flipLRVanish {
-      0%   { transform:rotateY(0deg) scale(1.05); opacity:1; filter:brightness(1.45); }
-      50%  { transform:rotateY(90deg) scale(.94); opacity:.72; }
+      0%   { transform:rotateY(0deg) scale(1.06); opacity:1; filter:brightness(1.4); }
+      50%  { transform:rotateY(90deg) scale(.92); opacity:.72; }
       100% { transform:rotateY(180deg) scale(.4); opacity:0; }
     }
-
     .tile.to-wild {
       z-index:7;
-      animation:goldFlipWild .48s cubic-bezier(.22,1.25,.36,1) both;
+      animation:goldFlipWild .46s cubic-bezier(.22,1.25,.36,1) both;
     }
     @keyframes goldFlipWild {
-      0%   { transform:rotateY(90deg) scale(1.14); filter:brightness(1.65); }
+      0%   { transform:rotateY(90deg) scale(1.12); filter:brightness(1.6); }
       100% { transform:rotateY(0deg) scale(1); filter:brightness(1.05); }
     }
-
-    .ingots {
-      position:absolute;
-      inset:-6px;
-      pointer-events:none;
-      z-index:9;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      animation:ingotFade var(--ingDur,.54s) ease-out forwards;
-    }
-    .ingot {
-      position:absolute;
-      width:18px;
-      height:11px;
-      border-radius:999px;
-      background:linear-gradient(180deg,#fff9c4,#f5b828 55%,#a66202);
-      border:1px solid #fff099;
-      box-shadow:0 0 10px rgba(255,214,64,1);
-      transform:translate(var(--ix,0px), var(--iy,0px)) rotate(var(--ir,0deg));
-    }
-    @keyframes ingotFade {
-      0%   { opacity:0; transform:scale(.5); }
-      30%  { opacity:1; transform:scale(1.16); }
-      100% { opacity:0; transform:scale(.95) translateY(-14px); }
-    }
-
     .tile.drop {
-      animation:dropIn var(--dur,.38s) cubic-bezier(.22,1.12,.36,1) var(--d,0s) both;
+      animation:dropIn var(--dur,.36s) cubic-bezier(.22,1.12,.36,1) var(--d,0s) both;
     }
     @keyframes dropIn {
-      from { transform:translateY(calc(-115% * var(--dist, 1))); opacity:.4; }
+      from { transform:translateY(calc(-110% * var(--dist, 1))); opacity:.45; }
       to   { transform:translateY(0); opacity:1; }
     }
 
     /* WIN RIBBON */
+    .bottom-panel {
+      background:linear-gradient(180deg,#b8502e 0%, #9b401e 50%, #7d3214 100%);
+      padding:8px 12px 16px;
+      position:relative;
+      z-index:10;
+      box-shadow:0 -4px 12px rgba(0,0,0,.35);
+    }
     .win-ribbon {
-      margin:8px 12px 7px;
-      height:36px;
+      margin:0 2px 12px;
+      height:40px;
       border-radius:999px;
-      background:linear-gradient(180deg,#c8382c 0%, #8f1d18 100%);
-      border:1.8px solid #f4c662;
-      box-shadow:inset 0 2px 4px rgba(255,220,140,.25), 0 3px 8px rgba(0,0,0,.4);
+      background:linear-gradient(180deg,#d8484f 0%, #b52736 52%, #8e1928 100%);
+      border:1.8px solid #f0c05a;
+      box-shadow:
+        inset 0 2px 4px rgba(255,220,160,.32),
+        0 3px 8px rgba(0,0,0,.42);
       display:flex;
       align-items:center;
       justify-content:space-between;
-      padding:0 10px;
+      padding:0 12px;
       overflow:hidden;
     }
     .gem {
-      width:8px;
-      height:12px;
-      background:#f4c662;
+      width:10px;
+      height:15px;
+      background:linear-gradient(180deg,#ffe98f,#e59c24);
       clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%);
       flex:0 0 auto;
     }
     .ribbon-text {
       flex:1;
       text-align:center;
-      color:#ffdf73;
+      color:#ffe87c;
       font-weight:900;
-      font-size:17px;
-      letter-spacing:.03em;
+      font-size:21px;
+      letter-spacing:.04em;
       white-space:nowrap;
-      text-shadow:0 2px 0 #5e1508, 0 0 10px rgba(255,190,40,.55);
+      text-shadow:0 2px 0 #5b1116, 0 0 10px rgba(255,190,40,.45);
     }
     .ribbon-text.marquee {
-      font-size:13px;
+      font-size:15px;
       animation:marqueeScroll 11s linear infinite;
     }
     @keyframes marqueeScroll {
@@ -279,35 +322,36 @@
 
     /* HUD CAPSULES */
     .hud-bar {
-      margin:0 10px 10px;
+      margin:0 0 18px;
       display:grid;
-      grid-template-columns:28px 1fr 1fr 1fr 28px;
+      grid-template-columns:28px 1.25fr .85fr 1.15fr 28px;
       align-items:center;
-      gap:6px;
+      gap:8px;
     }
     .hud-pill {
-      background:rgba(48,22,14,.72);
-      border:1px solid rgba(244,198,98,.28);
+      background:rgba(52,24,12,.72);
+      border:1px solid rgba(255,220,150,.18);
       border-radius:999px;
-      height:28px;
+      height:34px;
       display:flex;
       align-items:center;
       justify-content:center;
-      font-size:12px;
-      font-weight:800;
-      color:#fff4d6;
+      font-size:15px;
+      font-weight:700;
+      color:#fff4dc;
       padding:0 6px;
       white-space:nowrap;
+      box-shadow:inset 0 2px 4px rgba(0,0,0,.35);
     }
     .hud-icon-btn {
       width:26px;
       height:26px;
       border-radius:50%;
-      border:1.5px solid rgba(244,198,98,.75);
-      background:rgba(48,22,14,.65);
-      color:#f7d27c;
-      font-size:12px;
-      font-weight:900;
+      border:1.8px solid #fff3d6;
+      background:transparent;
+      color:#fff3d6;
+      font-size:13px;
+      font-weight:800;
       display:flex;
       align-items:center;
       justify-content:center;
@@ -318,66 +362,71 @@
     /* BOTTOM CONTROLS */
     .spin-row {
       display:grid;
-      grid-template-columns:1fr 48px 94px 48px 1fr;
+      grid-template-columns:1fr 52px 98px 52px 1fr;
       align-items:center;
-      padding:2px 12px 14px;
       gap:6px;
+      padding:0 6px;
     }
     .sub-btn {
-      background:rgba(52,24,14,.52);
-      border:1px solid rgba(244,198,98,.26);
-      color:#f6dfb0;
+      background:rgba(58,28,14,.62);
+      border:1px solid rgba(255,220,150,.16);
+      color:#fff2d8;
       border-radius:50%;
-      width:42px;
-      height:42px;
+      width:48px;
+      height:48px;
       display:flex;
       align-items:center;
       justify-content:center;
       cursor:pointer;
       justify-self:center;
-      font-size:19px;
     }
     .sub-btn.fast-on {
       background:radial-gradient(circle at 50% 35%, rgba(255,232,120,.45), rgba(180,105,10,.9));
       border-color:#fff099;
       color:#ffe970;
-      box-shadow:0 0 14px rgba(255,214,64,.95);
+      box-shadow:0 0 14px rgba(255,214,64,.9);
     }
-    .sub-btn svg { width:21px; height:21px; }
+    .sub-btn svg { width:24px; height:24px; }
     .adj {
-      width:42px;
-      height:42px;
+      width:48px;
+      height:48px;
       border-radius:50%;
-      border:1.5px solid rgba(244,198,98,.45);
-      background:rgba(52,24,14,.58);
-      color:#f7e4bc;
-      font-size:24px;
-      font-weight:500;
+      border:1px solid rgba(255,220,150,.16);
+      background:rgba(58,28,14,.62);
+      color:#fff2d8;
+      font-size:28px;
+      font-weight:400;
       cursor:pointer;
       justify-self:center;
       line-height:1;
+      display:flex;
+      align-items:center;
+      justify-content:center;
     }
     .spin-btn {
-      width:86px;
-      height:86px;
+      width:92px;
+      height:92px;
       border-radius:50%;
-      border:3.5px solid #f7d680;
+      border:3.5px solid #f7d884;
       cursor:pointer;
-      background:radial-gradient(circle at 35% 25%,#94ffe0 0%,#22b987 55%,#0e6f52 100%);
+      background:radial-gradient(circle at 38% 26%,#6fffe0 0%,#26c293 52%,#0c7a5b 100%);
       color:#f5c85f;
       font-weight:900;
       justify-self:center;
       display:flex;
       align-items:center;
       justify-content:center;
-      box-shadow:0 8px 20px rgba(0,0,0,.45), 0 0 18px rgba(45,230,155,.45);
+      box-shadow:
+        inset 0 4px 10px rgba(255,255,255,.45),
+        0 6px 16px rgba(0,0,0,.48),
+        0 0 18px rgba(45,230,155,.38);
     }
     .spin-btn.spinning svg.spin-icon { animation:spinIcon .55s linear infinite; }
     @keyframes spinIcon { from { transform:rotate(0deg); } to { transform:rotate(360deg); } }
     .spin-btn.auto {
       background:radial-gradient(circle at 35% 28%,#ffe98a,#e59a1c 68%,#8f5206);
       color:#241300;
-      font-size:26px;
+      font-size:28px;
     }
 
     /* MODALS */
@@ -403,7 +452,7 @@
     }
     .modal.open { display:flex; }
     .sheet {
-      width:100%; max-width:406px; background:#26252c; border-top:2px solid var(--gold);
+      width:100%; max-width:414px; background:#26252c; border-top:2px solid var(--gold);
       border-radius:18px 18px 0 0; padding:16px 16px 22px; color:#fff;
     }
     .auto-header { display:flex; justify-content:center; align-items:center; position:relative; margin-bottom:14px; font-size:16px; font-weight:700; }
@@ -418,50 +467,64 @@
 <body>
 <div class="phone" id="phone">
   <div class="top-header">
-    <div class="top-banner" id="bannerText">◎ 2000 路中奖组合 ◎</div>
+    <div class="top-banner" id="bannerText">
+      <span class="banner-orn">❖</span> 2000 路中奖组合 <span class="banner-orn">❖</span>
+    </div>
     <div class="mult-ribbon" id="mults">
-      <div class="mult active">x1</div><div class="mult">x2</div><div class="mult">x3</div><div class="mult">x5</div>
+      <div class="mult active">x1</div>
+      <div class="mult">x2</div>
+      <div class="mult">x3</div>
+      <div class="mult">x5</div>
     </div>
   </div>
 
   <div class="board-stage" id="boardStage">
-    <svg class="dragon-corner dc-tl" viewBox="0 0 90 90"><path d="M0 84 C12 36, 40 12, 88 4 C62 20, 44 40, 36 78 Z" fill="#e89a38" stroke="#ffe5a3" stroke-width="2"/><circle cx="24" cy="24" r="11" fill="#fff6d1" opacity=".92"/></svg>
-    <svg class="dragon-corner dc-tr" viewBox="0 0 90 90"><path d="M0 84 C12 36, 40 12, 88 4 C62 20, 44 40, 36 78 Z" fill="#e89a38" stroke="#ffe5a3" stroke-width="2"/><circle cx="24" cy="24" r="11" fill="#fff6d1" opacity=".92"/></svg>
-    <svg class="dragon-corner dc-bl" viewBox="0 0 90 90"><path d="M0 84 C12 36, 40 12, 88 4 C62 20, 44 40, 36 78 Z" fill="#e89a38" stroke="#ffe5a3" stroke-width="2"/><circle cx="24" cy="24" r="11" fill="#fff6d1" opacity=".92"/></svg>
-    <svg class="dragon-corner dc-br" viewBox="0 0 90 90"><path d="M0 84 C12 36, 40 12, 88 4 C62 20, 44 40, 36 78 Z" fill="#e89a38" stroke="#ffe5a3" stroke-width="2"/><circle cx="24" cy="24" r="11" fill="#fff6d1" opacity=".92"/></svg>
+    <!-- Golden dragon corner ornaments -->
+    <svg class="corner-deco cd-tl" viewBox="0 0 100 100"><path d="M0 90 C10 42, 42 12, 92 4 C66 20, 48 38, 38 76 Z" fill="#f09f3c" stroke="#ffe7a8" stroke-width="2"/><circle cx="28" cy="28" r="14" fill="#fff7d1" opacity=".95"/></svg>
+    <svg class="corner-deco cd-tr" viewBox="0 0 100 100"><path d="M0 90 C10 42, 42 12, 92 4 C66 20, 48 38, 38 76 Z" fill="#f09f3c" stroke="#ffe7a8" stroke-width="2"/><circle cx="28" cy="28" r="14" fill="#fff7d1" opacity=".95"/></svg>
+    <svg class="corner-deco cd-bl" viewBox="0 0 100 100"><path d="M0 90 C10 42, 42 12, 92 4 C66 20, 48 38, 38 76 Z" fill="#f09f3c" stroke="#ffe7a8" stroke-width="2"/><circle cx="28" cy="28" r="14" fill="#fff7d1" opacity=".95"/></svg>
+    <svg class="corner-deco cd-br" viewBox="0 0 100 100"><path d="M0 90 C10 42, 42 12, 92 4 C66 20, 48 38, 38 76 Z" fill="#f09f3c" stroke="#ffe7a8" stroke-width="2"/><circle cx="28" cy="28" r="14" fill="#fff7d1" opacity=".95"/></svg>
     <div class="cols" id="cols"></div>
   </div>
 
-  <div class="win-ribbon">
-    <span class="gem"></span>
-    <div class="ribbon-text marquee" id="ribbon">赢得金色麻将符号，有机会赢得百搭！</div>
-    <span class="gem"></span>
-  </div>
+  <div class="bottom-panel">
+    <div class="win-ribbon">
+      <span class="gem"></span>
+      <div class="ribbon-text" id="ribbon">赢得 ¥1.92</div>
+      <span class="gem"></span>
+    </div>
 
-  <div class="hud-bar">
-    <button class="hud-icon-btn" id="profileBtn" title="账户">👤</button>
-    <div class="hud-pill" id="balance">¥5000.00</div>
-    <div class="hud-pill" id="win">¥0.00</div>
-    <div class="hud-pill" id="bet">¥1.60</div>
-    <button class="hud-icon-btn" id="refillBtn" title="+1000">$</button>
-  </div>
+    <div class="hud-bar">
+      <button class="hud-icon-btn" id="profileBtn" title="账户">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+      </button>
+      <div class="hud-pill" id="balance">¥5000.00</div>
+      <div class="hud-pill" id="win">¥0.00</div>
+      <div class="hud-pill" id="bet">¥1.60</div>
+      <button class="hud-icon-btn" id="refillBtn" title="+1000">$</button>
+    </div>
 
-  <div class="spin-row">
-    <button class="sub-btn" id="speedBtn" title="极速旋转">
-      <svg viewBox="0 0 24 24" fill="none">
-        <path d="M13.5 2L5.5 13h5.5l-1 9 8.5-11h-5.5l.5-9z" fill="currentColor"/>
-        <line class="bolt-slash" x1="3.5" y1="3.5" x2="20.5" y2="20.5" stroke="#ff7a7a" stroke-width="2.2" stroke-linecap="round"/>
-      </svg>
-    </button>
-    <button class="adj" id="betMinus">−</button>
-    <button class="spin-btn" id="spinBtn">
-      <svg class="spin-icon" viewBox="0 0 64 64" width="54" height="54" fill="none">
-        <path d="M15 30 A18 18 0 0 1 46 18 L51 13 L53 28 L38 27 L42 23 A12 12 0 0 0 21 31 Z" fill="#f6c85f"/>
-        <path d="M49 34 A18 18 0 0 1 18 46 L13 51 L11 36 L26 37 L22 41 A12 12 0 0 0 43 33 Z" fill="#f6c85f"/>
-      </svg>
-    </button>
-    <button class="adj" id="betPlus">+</button>
-    <button class="sub-btn" id="autoOpenBtn" title="自动旋转">↻</button>
+    <div class="spin-row">
+      <button class="sub-btn" id="speedBtn" title="极速旋转">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M13.5 3L6.5 13h5l-1 8 7-10h-5l1-8z" fill="currentColor"/>
+          <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 2.5"/>
+        </svg>
+      </button>
+      <button class="adj" id="betMinus">−</button>
+      <button class="spin-btn" id="spinBtn">
+        <svg class="spin-icon" viewBox="0 0 64 64" width="58" height="58" fill="none">
+          <path d="M16 32 A16 16 0 0 1 44 19 L50 13 L51 30 L34 29 L40 23 A10 10 0 0 0 22 32 Z" fill="#f7ca59" stroke="#a66804" stroke-width="1.2"/>
+          <path d="M48 32 A16 16 0 0 1 20 45 L14 51 L13 34 L30 35 L24 41 A10 10 0 0 0 42 32 Z" fill="#f7ca59" stroke="#a66804" stroke-width="1.2"/>
+        </svg>
+      </button>
+      <button class="adj" id="betPlus">+</button>
+      <button class="sub-btn" id="autoOpenBtn" title="自动旋转">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><polyline points="21 3 21 8 16 8"/><polygon points="10 9 15 12 10 15 10 9" fill="currentColor"/>
+        </svg>
+      </button>
+    </div>
   </div>
 </div>
 
@@ -501,14 +564,15 @@ const BETS = [
 ];
 const MULTS = [1, 2, 3, 5];
 const TILES = [
-  { id:'zhong', pay:0.65, weight:11 },
+  { id:'zhong', pay:0.65, weight:12 },
   { id:'fa',    pay:0.55, weight:12 },
-  { id:'wan8',  pay:0.45, weight:15 },
-  { id:'tong2', pay:0.22, weight:21 },
+  { id:'wan8',  pay:0.45, weight:14 },
+  { id:'tong2', pay:0.22, weight:20 },
   { id:'tong3', pay:0.24, weight:20 },
   { id:'tong5', pay:0.30, weight:18 },
-  { id:'tiao2', pay:0.22, weight:21 },
-  { id:'bai',   pay:0.28, weight:18 }
+  { id:'tiao2', pay:0.22, weight:20 },
+  { id:'tiao5', pay:0.26, weight:18 },
+  { id:'bai',   pay:0.28, weight:16 }
 ];
 const TOTAL_W = TILES.reduce((s,t) => s + t.weight, 0);
 
@@ -528,49 +592,42 @@ function pickTile() {
   for (const t of TILES) { r -= t.weight; if (r <= 0) return t; }
   return TILES[TILES.length - 1];
 }
+
 function dot(cx, cy, r, fill) {
-  return `<circle cx="${cx}" cy="${cy}" r="${r+2.2}" fill="none" stroke="${fill}" stroke-width="2.2"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}"/>`;
+  return `<circle cx="${cx}" cy="${cy}" r="${r+2}" fill="#fff" stroke="${fill}" stroke-width="2.4"/>
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}"/>
+          <circle cx="${cx}" cy="${cy}" r="${r*0.36}" fill="#fff"/>`;
+}
+function bamboo(x, y, h, color) {
+  return `<rect x="${x-5}" y="${y}" width="10" height="${h}" rx="4.5" fill="none" stroke="${color}" stroke-width="3"/>
+          <line x1="${x-6}" y1="${y+h/2}" x2="${x+6}" y2="${y+h/2}" stroke="#fff" stroke-width="2.5"/>`;
 }
 
-function tileArtSVG(t, isPeek = false) {
-  if (!isPeek && t.id === 'hu') {
+function tileArtSVG(t) {
+  if (t.id === 'hu') {
     return `<svg class="tile-art" viewBox="0 0 100 100">
-      <rect x="0" y="0" width="100" height="100" fill="#f7f2e7"/>
-      <text x="50" y="74" text-anchor="middle" font-size="70" font-weight="900" fill="#d91c1c" stroke="#fff3a8" stroke-width="2.5" paint-order="stroke" font-family="'Noto Serif SC',serif">胡</text>
+      <text x="50" y="75" text-anchor="middle" font-size="70" font-weight="900" fill="#d91c1c" stroke="#ffe680" stroke-width="3" paint-order="stroke" font-family="'Noto Serif SC',serif">胡</text>
     </svg>`;
   }
-
-  const uid = `${t.id}_${t.gold?1:0}_${t.wild?1:0}_${Math.random().toString(36).slice(2,6)}`;
-
-  if (!isPeek && t.wild) {
+  if (t.wild) {
     return `<svg class="tile-art" viewBox="0 0 100 100">
-      <defs>
-        <linearGradient id="wbg_${uid}" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#fff8c4"/><stop offset="55%" stop-color="#f5c333"/><stop offset="100%" stop-color="#c9820a"/>
-        </linearGradient>
-      </defs>
-      <rect x="0" y="0" width="100" height="100" fill="url(#wbg_${uid})"/>
-      <text x="50" y="42" text-anchor="middle" font-size="33" font-weight="900" fill="#fff394" stroke="#6b3400" stroke-width="3" paint-order="stroke">百搭</text>
-      <ellipse cx="50" cy="73" rx="34" ry="15" fill="#ffd84d" stroke="#7c4200" stroke-width="2.5"/>
+      <text x="50" y="42" text-anchor="middle" font-size="34" font-weight="900" fill="#fff59c" stroke="#753a00" stroke-width="3" paint-order="stroke">百搭</text>
+      <ellipse cx="50" cy="73" rx="33" ry="14" fill="#ffe159" stroke="#7d4300" stroke-width="2.5"/>
     </svg>`;
   }
-
-  const bg = t.gold
-    ? `<defs><linearGradient id="g_${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff5a8"/><stop offset="55%" stop-color="#f5c233"/><stop offset="100%" stop-color="#cf860c"/></linearGradient></defs><rect x="0" y="0" width="100" height="100" fill="url(#g_${uid})"/><rect x="3" y="3" width="94" height="94" rx="10" fill="none" stroke="#fff9d6" stroke-width="2" opacity=".7"/>`
-    : `<defs><linearGradient id="g_${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#eae3d3"/></linearGradient></defs><rect x="0" y="0" width="100" height="100" fill="url(#g_${uid})"/>`;
-
   let inner = '';
   switch (t.id) {
-    case 'zhong': inner = `<text x="50" y="74" text-anchor="middle" font-size="68" font-weight="900" fill="#c92a2a" font-family="'Noto Serif SC',serif">中</text>`; break;
+    case 'zhong': inner = `<text x="50" y="74" text-anchor="middle" font-size="68" font-weight="900" fill="#cc1f26" font-family="'Noto Serif SC',serif">中</text>`; break;
     case 'fa':    inner = `<text x="50" y="74" text-anchor="middle" font-size="66" font-weight="900" fill="#178a4c" font-family="'Noto Serif SC',serif">發</text>`; break;
-    case 'wan8':  inner = `<text x="50" y="42" text-anchor="middle" font-size="34" font-weight="900" fill="#1e3c8a" font-family="'Noto Serif SC',serif">八</text><text x="50" y="84" text-anchor="middle" font-size="40" font-weight="900" fill="#c92a2a" font-family="'Noto Serif SC',serif">萬</text>`; break;
-    case 'tong2': inner = dot(50,29,9.5,'#198754') + dot(50,71,9.5,'#1c64b8'); break;
-    case 'tong3': inner = dot(26,26,8.5,'#198754') + dot(50,50,8.5,'#c92a2a') + dot(74,74,8.5,'#1c64b8'); break;
-    case 'tong5': inner = dot(26,26,8,'#198754') + dot(74,26,8,'#1c64b8') + dot(50,50,8.5,'#c92a2a') + dot(26,74,8,'#1c64b8') + dot(74,74,8,'#198754'); break;
-    case 'tiao2': inner = [35,65].map((x,i)=>`<rect x="${x-6}" y="18" width="12" height="64" rx="5" fill="${i===0?'#198754':'#1c64b8'}"/><rect x="${x-8}" y="46" width="16" height="8" rx="3" fill="#fff5b8"/>`).join(''); break;
-    case 'bai':   inner = `<rect x="20" y="20" width="60" height="60" rx="6" fill="none" stroke="#264b96" stroke-width="5.5"/>`; break;
+    case 'wan8':  inner = `<text x="50" y="42" text-anchor="middle" font-size="38" font-weight="900" fill="#1e3c8a" font-family="'Noto Serif SC',serif">八</text><text x="50" y="84" text-anchor="middle" font-size="42" font-weight="900" fill="#cc1f26" font-family="'Noto Serif SC',serif">萬</text>`; break;
+    case 'tong2': inner = dot(33,30,8.5,'#198754') + dot(67,70,8.5,'#4b2e9b'); break;
+    case 'tong3': inner = dot(26,26,8.2,'#198754') + dot(50,50,8.2,'#cc1f26') + dot(74,74,8.2,'#4b2e9b'); break;
+    case 'tong5': inner = dot(26,26,7.8,'#198754') + dot(74,26,7.8,'#198754') + dot(50,50,8.2,'#cc1f26') + dot(26,74,7.8,'#198754') + dot(74,74,7.8,'#4b2e9b'); break;
+    case 'tiao2': inner = bamboo(50,15,30,'#198754') + bamboo(50,55,30,'#198754'); break;
+    case 'tiao5': inner = bamboo(26,15,28,'#198754') + bamboo(74,15,28,'#198754') + bamboo(50,36,28,'#cc1f26') + bamboo(26,57,28,'#198754') + bamboo(74,57,28,'#198754'); break;
+    case 'bai':   inner = `<rect x="20" y="18" width="60" height="64" rx="5" fill="none" stroke="#36399d" stroke-width="4.5"/><rect x="26" y="24" width="48" height="52" rx="3" fill="none" stroke="#36399d" stroke-width="2"/>`; break;
   }
-  return `<svg class="tile-art" viewBox="0 0 100 100">${bg}${inner}</svg>`;
+  return `<svg class="tile-art" viewBox="0 0 100 100">${inner}</svg>`;
 }
 
 const isMiddleRow = (c, r) => {
@@ -580,8 +637,8 @@ const isMiddleRow = (c, r) => {
 const randTile = (c, r, dist = 1, forceGold = false, allowHu = true) => {
   const isHu = allowHu && !forceGold && Math.random() < 0.015;
   const base = isHu ? { id:'hu', pay:0 } : pickTile();
-  const gold = !isHu && (forceGold || (c >= 1 && c <= 3 && Math.random() < 0.14));
-  return { ...base, gold, wild:false, hit:false, pop:false, toWild:false, ingot:false, drop:true, dist };
+  const gold = !isHu && (forceGold || (c >= 1 && c <= 3 && Math.random() < 0.16));
+  return { ...base, gold, wild:false, hit:false, pop:false, toWild:false, drop:true, dist };
 };
 function initBoard() {
   const fsActive = freeSpins > 0;
@@ -618,11 +675,10 @@ function showFsBanner(title, big, desc) {
 
 function render(hasWin = false) {
   const fsActive = freeSpins > 0;
-  document.getElementById('phone').classList.toggle('fs-mode', fsActive);
   document.getElementById('boardStage').classList.toggle('has-win', hasWin);
-  document.getElementById('bannerText').textContent = fsActive
-    ? `◎ 免费旋转中 · 剩 ${freeSpins} 次 ◎`
-    : '◎ 2000 路中奖组合 ◎';
+  document.getElementById('bannerText').innerHTML = fsActive
+    ? `<span class="banner-orn">❖</span> 免费旋转中 · 剩 ${freeSpins} 次 <span class="banner-orn">❖</span>`
+    : `<span class="banner-orn">❖</span> 2000 路中奖组合 <span class="banner-orn">❖</span>`;
 
   const wrap = document.getElementById('cols');
   wrap.innerHTML = '';
@@ -631,8 +687,8 @@ function render(hasWin = false) {
     col.className = `col ${rows === 4 ? 'outer' : 'inner'}`;
 
     const topP = document.createElement('div');
-    topP.className = 'peek';
-    topP.innerHTML = tileArtSVG(peeks[c][0], true);
+    topP.className = 'peek top';
+    topP.innerHTML = `<div class="tile-inner${peeks[c][0].gold?' gold':''}">${tileArtSVG(peeks[c][0])}</div>`;
     col.appendChild(topP);
 
     for (let r = 0; r < rows; r++) {
@@ -646,24 +702,18 @@ function render(hasWin = false) {
       cell.className = cls.join(' ');
       cell.style.setProperty('--d', `${c*(fast?0.02:0.04)}s`);
       cell.style.setProperty('--dist', t.dist || 1);
-      cell.style.setProperty('--dur', fast ? '.20s' : '.42s');
-      cell.style.setProperty('--popDur', fast ? '.26s' : '.44s');
-      cell.innerHTML = tileArtSVG(t, false);
-      if (t.ingot) {
-        const ing = document.createElement('div');
-        ing.className = 'ingots';
-        ing.style.setProperty('--ingDur', fast ? '.30s' : '.56s');
-        ing.innerHTML = `<span class="ingot" style="--ix:-12px;--iy:-8px;--ir:-16deg"></span><span class="ingot" style="--ix:12px;--iy:-6px;--ir:14deg"></span>`;
-        cell.appendChild(ing);
-      }
+      cell.style.setProperty('--dur', fast ? '.20s' : '.40s');
+      cell.style.setProperty('--popDur', fast ? '.26s' : '.42s');
+      const innerCls = `tile-inner${t.wild ? ' wild' : (t.gold ? ' gold' : '')}`;
+      cell.innerHTML = `<div class="${innerCls}">${tileArtSVG(t)}</div>`;
       col.appendChild(cell);
       t.drop = false;
       t.toWild = false;
     }
 
     const botP = document.createElement('div');
-    botP.className = 'peek';
-    botP.innerHTML = tileArtSVG(peeks[c][1], true);
+    botP.className = 'peek bot';
+    botP.innerHTML = `<div class="tile-inner${peeks[c][1].gold?' gold':''}">${tileArtSVG(peeks[c][1])}</div>`;
     col.appendChild(botP);
 
     wrap.appendChild(col);
@@ -677,12 +727,9 @@ function render(hasWin = false) {
   sb.classList.toggle('spinning', busy && autoLeft === 0 && !fsActive);
   if (fsActive) sb.textContent = `${freeSpins}`;
   else if (autoLeft > 0) sb.textContent = `${autoLeft}`;
-  else sb.innerHTML = `<svg class="spin-icon" viewBox="0 0 64 64" width="54" height="54" fill="none"><path d="M15 30 A18 18 0 0 1 46 18 L51 13 L53 28 L38 27 L42 23 A12 12 0 0 0 21 31 Z" fill="#f6c85f"/><path d="M49 34 A18 18 0 0 1 18 46 L13 51 L11 36 L26 37 L22 41 A12 12 0 0 0 43 33 Z" fill="#f6c85f"/></svg>`;
+  else sb.innerHTML = `<svg class="spin-icon" viewBox="0 0 64 64" width="58" height="58" fill="none"><path d="M16 32 A16 16 0 0 1 44 19 L50 13 L51 30 L34 29 L40 23 A10 10 0 0 0 22 32 Z" fill="#f7ca59" stroke="#a66804" stroke-width="1.2"/><path d="M48 32 A16 16 0 0 1 20 45 L14 51 L13 34 L30 35 L24 41 A10 10 0 0 0 42 32 Z" fill="#f7ca59" stroke="#a66804" stroke-width="1.2"/></svg>`;
 
-  const sp = document.getElementById('speedBtn');
-  sp.classList.toggle('fast-on', fast);
-  const slash = sp.querySelector('.bolt-slash');
-  if (slash) slash.style.display = fast ? 'none' : '';
+  document.getElementById('speedBtn').classList.toggle('fast-on', fast);
 }
 
 function findHits() {
@@ -727,10 +774,10 @@ function cascadeCol(c) {
   for (let r = rows - 1; r >= 0; r--) {
     const x = board[c][r];
     if (x.hit) {
-      if (x.gold && !x.wild) kept.unshift({ ...x, gold:false, wild:true, hit:false, pop:false, toWild:true, ingot:false, drop:false });
+      if (x.gold && !x.wild) kept.unshift({ ...x, gold:false, wild:true, hit:false, pop:false, toWild:true, drop:false });
       else removed++;
     } else {
-      kept.unshift({ ...x, hit:false, pop:false, ingot:false, drop:removed > 0, dist:Math.max(1, removed) });
+      kept.unshift({ ...x, hit:false, pop:false, drop:removed > 0, dist:Math.max(1, removed) });
     }
   }
   for (let i = 0; i < removed; i++) kept.unshift(randTile(c, 0, removed, false, true));
@@ -777,14 +824,14 @@ async function spinOnce() {
     for (let c = 0; c < 5; c++)
       for (let r = 0; r < COL_ROWS[c]; r++) {
         const t = board[c][r];
-        if (t.hit && !(t.gold && !t.wild)) { t.pop = true; t.ingot = true; }
+        if (t.hit && !(t.gold && !t.wild)) t.pop = true;
       }
     render(true);
-    await sleep(500);
+    await sleep(460);
 
     for (let c = 0; c < 5; c++) cascadeCol(c);
     render(false);
-    await sleep(420);
+    await sleep(400);
     step++;
   }
 
